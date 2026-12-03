@@ -1,3 +1,7 @@
+import type { SearchMode } from "@/lib/search/mode";
+
+export type { SearchMode };
+
 export const SEARCH_RESULT_TYPES = [
   "vocabulary",
   "theory",
@@ -25,6 +29,9 @@ export type PreparedQuery = {
   like: string;
   prefixLike: string;
   tsQuery: string;
+  mode: SearchMode;
+  /** pg_trgm similarity cutoff for fuzzy mode. */
+  fuzzyThreshold: number;
 };
 
 export type SearchHit = {

@@ -257,7 +257,10 @@ export default async function CoachPage({ searchParams }: PageProps) {
                           {t(FOCUS_I18N[step.type] as "focus.keep-going")}
                         </p>
                         <p className={mx(styles, "coach-plan-detail")}>
-                          {step.detail} · {t("planMinutes", { count: step.estimatedMinutes })}
+                          {t(`planDetail.${step.detailKey}`, {
+                            count: step.detailCount ?? 0,
+                          })}{" "}
+                          · {t("planMinutes", { count: step.estimatedMinutes })}
                         </p>
                       </div>
                     </li>

@@ -38,13 +38,34 @@ export type WeakWordItem = {
   rating: WeakWordRating;
 };
 
+export type CoachPracticeDetailKey =
+  | "cards"
+  | "words"
+  | "speaking"
+  | "listening"
+  | "writing"
+  | "theory"
+  | "keepGoing";
+
 export type CoachPracticeStep = {
   type: CoachRecommendationType;
   href: string;
   estimatedMinutes: number;
-  /** Short machine detail for UI (counts, word lists). */
-  detail: string;
+  /** i18n key under coach.planDetail.* */
+  detailKey: CoachPracticeDetailKey;
+  detailCount?: number;
 };
+
+export type CoachNoteTranslator = (
+  key:
+    | "emptyHistory"
+    | "vocabSummary"
+    | "dueCards"
+    | "weakWords"
+    | "noSpeaking"
+    | "limitedActivity",
+  values?: Record<string, string | number>,
+) => string;
 
 export type CoachTrend = {
   key: keyof CoachWeekActivity;
@@ -198,22 +219,34 @@ export function buildPracticePlan(
   input: { dueCards: number; weakWords: string[] },
 ): CoachPracticeStep[] {
   return recommendations.slice(0, 3).map((item) => {
-    let detail = item.reason;
+    let detailKey: CoachPracticeDetailKey = "keepGoing";
+    let detailCount: number | undefined;
     let minutes = PRACTICE_MINUTES[item.type];
     if (item.type === "flashcard_review" && input.dueCards > 0) {
-      detail = `${input.dueCards} cards`;
+      detailKey = "cards";
+      detailCount = input.dueCards;
       minutes = Math.min(12, Math.max(4, Math.round(input.dueCards * 0.6)));
     } else if (item.type === "weak_words" && input.weakWords.length > 0) {
-      detail = `${input.weakWords.length} words`;
+      detailKey = "words";
+      detailCount = input.weakWords.length;
       minutes = Math.min(10, Math.max(4, input.weakWords.length * 2));
     } else if (item.type === "speaking") {
-      detail = "Short speaking session";
+      detailKey = "speaking";
+    } else if (item.type === "listening") {
+      detailKey = "listening";
+    } else if (item.type === "writing") {
+      detailKey = "writing";
+    } else if (item.type === "theory") {
+      detailKey = "theory";
+    } else if (item.type === "keep_going") {
+      detailKey = "keepGoing";
     }
     return {
       type: item.type,
       href: item.href,
       estimatedMinutes: minutes,
-      detail,
+      detailKey,
+      detailCount,
     };
   });
 }
@@ -362,9 +395,45 @@ export function isCoachEmpty(facts: Pick<CoachFacts, "vocabularyTotal" | "last7D
   );
 }
 
-export function buildDeterministicCoachNote(facts: CoachFacts) {
+const DEFAULT_NOTE_EN: Record<
+  Parameters<CoachNoteTranslator>[0],
+  string
+> = {
+  emptyHistory:
+    "You haven't built much learning history yet. Start with a few vocabulary reviews, a short speaking session, or a listening lesson and your coach will become more useful.",
+  vocabSummary:
+    "You have {mastered} mastered cards, {review} in review, and {learning} currently learning, with {newCount} new cards available in {language}.",
+  dueCards: "There are {count} due cards.",
+  weakWords: "Words recently marked again or hard include {words}.",
+  noSpeaking: "There are no speaking sessions in the last 7 days.",
+  limitedActivity:
+    "Your recent workspace activity is limited. Keep practicing and this coach will have more to work with.",
+};
+
+function formatNoteTemplate(
+  template: string,
+  values?: Record<string, string | number>,
+) {
+  if (!values) return template;
+  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
+    values[key] === undefined ? `{${key}}` : String(values[key]),
+  );
+}
+
+/** English fallback translator for tests and non-request contexts. */
+export function defaultCoachNoteTranslator(
+  key: Parameters<CoachNoteTranslator>[0],
+  values?: Record<string, string | number>,
+) {
+  return formatNoteTemplate(DEFAULT_NOTE_EN[key], values);
+}
+
+export function buildDeterministicCoachNote(
+  facts: CoachFacts,
+  t: CoachNoteTranslator = defaultCoachNoteTranslator,
+) {
   if (isCoachEmpty(facts)) {
-    return "You haven't built much learning history yet. Start with a few vocabulary reviews, a short speaking session, or a listening lesson and your coach will become more useful.";
+    return t("emptyHistory");
   }
 
   const parts: string[] = [];
@@ -372,23 +441,27 @@ export function buildDeterministicCoachNote(facts: CoachFacts) {
 
   if (facts.vocabularyTotal > 0) {
     parts.push(
-      `You have ${vocab.MASTERED} mastered, ${vocab.REVIEW} to review, ${vocab.LEARNING} learning, and ${vocab.NEW} new vocabulary words in ${language}.`,
+      t("vocabSummary", {
+        mastered: vocab.MASTERED,
+        review: vocab.REVIEW,
+        learning: vocab.LEARNING,
+        newCount: vocab.NEW,
+        language,
+      }),
     );
   }
   if (dueCards > 0) {
-    parts.push(`You have ${dueCards} cards due for review.`);
+    parts.push(t("dueCards", { count: dueCards }));
   }
   if (weakWords.length > 0) {
-    parts.push(
-      `Words recently marked again or hard include ${weakWords.slice(0, 5).join(", ")}.`,
-    );
+    parts.push(t("weakWords", { words: weakWords.slice(0, 5).join(", ") }));
   }
   if (facts.last7Days.speakingSessions === 0 && facts.vocabularyTotal > 0) {
-    parts.push("There are no speaking sessions in the last 7 days.");
+    parts.push(t("noSpeaking"));
   }
 
   if (parts.length === 0) {
-    return "Your recent workspace activity is limited. Keep practicing and this coach will have more to work with.";
+    return t("limitedActivity");
   }
   return parts.join(" ");
 }

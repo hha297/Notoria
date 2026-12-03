@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { exercises, workspaceFolders } from "@/db/schema";
 import {
+  hitWhereSql,
   jsonbDocTextAgg,
   jsonbFtsMatch,
   jsonbPromptTextAgg,
@@ -43,11 +44,12 @@ export const writingSearchSource: SearchSource = {
           eq(exercises.userId, scope.userId),
           eq(exercises.workspaceId, scope.workspaceId),
           eq(exercises.type, "WRITING"),
-          sql`(
-            ${title} ilike ${query.like}
-            or ${metadataMatch}
-            or ${bodyMatch}
-          )`,
+          hitWhereSql({
+            title,
+            metadata: metadataMatch,
+            body: bodyMatch,
+            query,
+          }),
         ),
       )
       .orderBy(desc(score), desc(exercises.updatedAt))

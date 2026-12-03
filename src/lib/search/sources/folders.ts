@@ -2,7 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { workspaceFolders } from "@/db/schema";
 import { folderHref } from "@/lib/folders/paths";
-import { matchScoreSql } from "@/lib/search/sql";
+import { hitWhereSql, matchScoreSql } from "@/lib/search/sql";
 import type { SearchHit, SearchSource } from "@/lib/search/types";
 
 export const folderSearchSource: SearchSource = {
@@ -11,6 +11,7 @@ export const folderSearchSource: SearchSource = {
     const title = workspaceFolders.name;
     const metadataMatch = sql<boolean>`${workspaceFolders.section}::text ilike ${query.like}`;
     const bodyMatch = sql<boolean>`false`;
+    const ftsMatch = sql<boolean>`to_tsvector('simple', ${workspaceFolders.name}) @@ to_tsquery('simple', ${query.tsQuery})`;
     const score = matchScoreSql({
       title,
       metadata: metadataMatch,
@@ -30,11 +31,13 @@ export const folderSearchSource: SearchSource = {
         and(
           eq(workspaceFolders.userId, scope.userId),
           eq(workspaceFolders.workspaceId, scope.workspaceId),
-          sql`(
-            ${title} ilike ${query.like}
-            or ${metadataMatch}
-            or to_tsvector('simple', ${workspaceFolders.name}) @@ to_tsquery('simple', ${query.tsQuery})
-          )`,
+          hitWhereSql({
+            title,
+            metadata: metadataMatch,
+            body: bodyMatch,
+            query,
+            fts: ftsMatch,
+          }),
         ),
       )
       .orderBy(desc(score), desc(workspaceFolders.updatedAt))

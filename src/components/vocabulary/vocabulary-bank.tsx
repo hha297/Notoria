@@ -5,9 +5,15 @@ import { mx } from "@/lib/css-module";
 import { format } from "date-fns";
 import { Download, Plus, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import {
+  DEFAULT_SEARCH_MODE,
+  readStoredSearchMode,
+  writeStoredSearchMode,
+  type SearchMode,
+} from "@/lib/search/mode";
 import type { MultiFilterOptionGroup } from "@/components/filters/multi-filter-select";
 import { PageShell } from "@/components/layout/page-shell";
 import { ShowTutorialButton } from "@/components/onboarding/show-tutorial-button";
@@ -73,9 +79,15 @@ export function VocabularyBank({
     router.push("/vocabulary/new");
   });
   const [search, setSearch] = useState("");
+  const [searchMode, setSearchMode] = useState<SearchMode>(DEFAULT_SEARCH_MODE);
   const [partOfSpeechFilter, setPartOfSpeechFilter] = useState<MultiFilterValue>(
     [],
   );
+
+  useEffect(() => {
+    const stored = readStoredSearchMode();
+    setSearchMode(stored);
+  }, []);
   const [tagFilter, setTagFilter] = useState<MultiFilterValue>([]);
   const [sortField, setSortField] = useState<VocabularySortField>("updated");
   const [sortDirection, setSortDirection] =
@@ -129,16 +141,24 @@ export function VocabularyBank({
   );
 
   const filteredWords = useMemo(() => {
-    return sortVocabularyWords(
-      filterVocabularyWords(words, {
-        search,
-        partOfSpeechFilter,
-        tagFilter,
-      }),
-      sortField,
-      sortDirection,
-    );
-  }, [words, search, partOfSpeechFilter, tagFilter, sortField, sortDirection]);
+    const matched = filterVocabularyWords(words, {
+      search,
+      partOfSpeechFilter,
+      tagFilter,
+      mode: searchMode,
+    });
+    // Keep relevance ranking while a query is active.
+    if (search.trim()) return matched;
+    return sortVocabularyWords(matched, sortField, sortDirection);
+  }, [
+    words,
+    search,
+    searchMode,
+    partOfSpeechFilter,
+    tagFilter,
+    sortField,
+    sortDirection,
+  ]);
 
   const exportWords = useMemo((): VocabularyExportSourceWord[] => {
     return filteredWords.map((word) => {
@@ -225,6 +245,11 @@ export function VocabularyBank({
           <VocabularyToolbar
             search={search}
             onSearchChange={setSearch}
+            searchMode={searchMode}
+            onSearchModeChange={(mode) => {
+              setSearchMode(mode);
+              writeStoredSearchMode(mode);
+            }}
             partOfSpeechFilter={partOfSpeechFilter}
             onPartOfSpeechFilterChange={setPartOfSpeechFilter}
             tagFilter={tagFilter}

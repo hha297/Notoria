@@ -12,9 +12,11 @@ import {
   WritingChipPicker,
   WritingFilterChipPicker,
 } from "@/components/writing/writing-chip-picker";
+import { SearchModeSelect } from "@/components/search/search-mode-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { isMultiFilterActive } from "@/lib/filters/multi-select";
+import type { SearchMode } from "@/lib/search/mode";
 import { PARTS_OF_SPEECH } from "@/lib/vocabulary-tags";
 import type { MultiFilterValue } from "@/lib/filters/multi-select";
 import type {
@@ -25,6 +27,8 @@ import type {
 type VocabularyToolbarProps = {
   search: string;
   onSearchChange: (value: string) => void;
+  searchMode: SearchMode;
+  onSearchModeChange: (mode: SearchMode) => void;
   partOfSpeechFilter: MultiFilterValue;
   onPartOfSpeechFilterChange: (value: MultiFilterValue) => void;
   tagFilter: MultiFilterValue;
@@ -57,6 +61,8 @@ function replaceGroupValues(
 export function VocabularyToolbar({
   search,
   onSearchChange,
+  searchMode,
+  onSearchModeChange,
   partOfSpeechFilter,
   onPartOfSpeechFilterChange,
   tagFilter,
@@ -87,15 +93,21 @@ export function VocabularyToolbar({
         hideLabel={tCommon("hideFilters")}
         active={filtersActive}
         search={
-          <div className="writing-spine-search-wrap">
+          <div className="writing-spine-search-wrap min-w-0 flex-1">
             <Search className="writing-spine-search-icon" aria-hidden="true" />
             <Input
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="writing-spine-search"
+              className="writing-spine-search !pr-[5.75rem]"
               data-tutorial="vocab-search"
             />
+            <div className="absolute top-1/2 right-0 z-10 flex -translate-y-1/2 items-center">
+              <SearchModeSelect
+                value={searchMode}
+                onChange={onSearchModeChange}
+              />
+            </div>
           </div>
         }
       >

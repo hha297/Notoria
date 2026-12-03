@@ -2,7 +2,12 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { grammarNotes, workspaceFolders } from "@/db/schema";
 import { folderHref } from "@/lib/folders/paths";
-import { jsonbDocTextAgg, jsonbFtsMatch, matchScoreSql } from "@/lib/search/sql";
+import {
+  hitWhereSql,
+  jsonbDocTextAgg,
+  jsonbFtsMatch,
+  matchScoreSql,
+} from "@/lib/search/sql";
 import type { SearchHit, SearchSource } from "@/lib/search/types";
 
 export const theorySearchSource: SearchSource = {
@@ -46,11 +51,12 @@ export const theorySearchSource: SearchSource = {
         and(
           eq(grammarNotes.userId, scope.userId),
           eq(grammarNotes.workspaceId, scope.workspaceId),
-          sql`(
-            ${title} ilike ${query.like}
-            or ${metadataMatch}
-            or ${bodyMatch}
-          )`,
+          hitWhereSql({
+            title,
+            metadata: metadataMatch,
+            body: bodyMatch,
+            query,
+          }),
         ),
       )
       .orderBy(desc(score), desc(grammarNotes.updatedAt))

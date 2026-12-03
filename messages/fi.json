@@ -1574,6 +1574,15 @@
       "interjection": "Interjektiot",
       "article": "Artikkelit",
       "determiner": "Determinaattorit"
+    },
+    "modes": {
+      "label": "Hakutila",
+      "strict": "Tarkka",
+      "contains": "Sisältää",
+      "fuzzy": "Sumea",
+      "strictHint": "Vain täsmälleen sama sana tai lause",
+      "containsHint": "Löytää tekstin mistä tahansa kohdasta",
+      "fuzzyHint": "Sallii kirjoitusvirheet ja läheiset kirjoitusasut"
     }
   },
   "prompts": {
@@ -3617,6 +3626,23 @@
     "plan": "Mukautuva harjoitus",
     "planTitle": "Tämän päivän {minutes} minuutin suunnitelma",
     "planMinutes": "~{count} min",
+    "planDetail": {
+      "cards": "{count, plural, one {# kortti} other {# korttia}}",
+      "words": "{count, plural, one {# sana} other {# sanaa}}",
+      "speaking": "Lyhyt puheharjoitus",
+      "listening": "Kuunteluharjoitus",
+      "writing": "Kirjoitusharjoitus",
+      "theory": "Teoriaharjoitus",
+      "keepGoing": "Jatka nykyistä rytmiä"
+    },
+    "note": {
+      "emptyHistory": "Sinulla ei ole vielä paljon oppimishistoriaa. Aloita muutamalla sanastokertauksella, lyhyellä puheharjoituksella tai kuuntelutunnilla, niin valmentajasta tulee hyödyllisempi.",
+      "vocabSummary": "Sinulla on {mastered} hallittua korttia, {review} kertauksessa ja {learning} oppimisessa, sekä {newCount} uutta korttia saatavilla kielessä {language}.",
+      "dueCards": "Erääntyneitä kortteja on {count, plural, one {#} other {#}}.",
+      "weakWords": "Äskettäin Again- tai Hard-merkinnän saaneita sanoja: {words}.",
+      "noSpeaking": "Viimeisen 7 päivän aikana ei ole puheharjoituksia.",
+      "limitedActivity": "Viimeaikainen työtilan aktiivisuus on vähäistä. Jatka harjoittelua, niin valmentajalla on enemmän tietoa."
+    },
     "startStep": "Aloita",
     "startPlan": "Aloita tämän päivän harjoitus",
     "mistakes": "Harjoitus virheistä",

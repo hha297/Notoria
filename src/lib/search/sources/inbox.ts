@@ -1,7 +1,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { studyInboxItems } from "@/db/schema";
-import { matchScoreSql } from "@/lib/search/sql";
+import { hitWhereSql, matchScoreSql } from "@/lib/search/sql";
 import type { SearchHit, SearchSource } from "@/lib/search/types";
 
 export const inboxSearchSource: SearchSource = {
@@ -19,6 +19,12 @@ export const inboxSearchSource: SearchSource = {
       ${note} ilike ${query.like}
       or ${source} ilike ${query.like}
     )`;
+    const ftsMatch = sql<boolean>`to_tsvector(
+      'simple',
+      coalesce(${studyInboxItems.content}, '') || ' ' ||
+      coalesce(${studyInboxItems.note}, '') || ' ' ||
+      coalesce(${studyInboxItems.source}, '')
+    ) @@ to_tsquery('simple', ${query.tsQuery})`;
     const score = matchScoreSql({
       title,
       metadata: metadataMatch,
@@ -40,16 +46,13 @@ export const inboxSearchSource: SearchSource = {
         and(
           eq(studyInboxItems.userId, scope.userId),
           eq(studyInboxItems.workspaceId, scope.workspaceId),
-          sql`(
-            ${title} ilike ${query.like}
-            or ${metadataMatch}
-            or to_tsvector(
-              'simple',
-              coalesce(${studyInboxItems.content}, '') || ' ' ||
-              coalesce(${studyInboxItems.note}, '') || ' ' ||
-              coalesce(${studyInboxItems.source}, '')
-            ) @@ to_tsquery('simple', ${query.tsQuery})
-          )`,
+          hitWhereSql({
+            title,
+            metadata: metadataMatch,
+            body: bodyMatch,
+            query,
+            fts: ftsMatch,
+          }),
         ),
       )
       .orderBy(desc(score), desc(studyInboxItems.createdAt))
