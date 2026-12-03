@@ -1,7 +1,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { vocabularyWords } from "@/db/schema";
-import { matchScoreSql } from "@/lib/search/sql";
+import { hitWhereSql, matchScoreSql } from "@/lib/search/sql";
 import { vocabularyNotesToPlainText } from "@/lib/vocabulary/notes-content";
 import { normalizePartOfSpeechKey } from "@/lib/vocabulary/export/group-rows";
 import {
@@ -95,6 +95,22 @@ export const vocabularySearchSource: SearchSource = {
       body: bodyMatch,
       query,
     });
+    const hitWhere = hitWhereSql({
+      title,
+      metadata: metadataMatch,
+      body: bodyMatch,
+      query,
+      fts: ftsMatch,
+    });
+    const exactMeaningMatch = sql<boolean>`exists (
+      select 1 from word_meanings
+      where word_meanings.word_id = ${vocabularyWords.id}
+        and lower(btrim(word_meanings.meaning)) = ${query.normalized}
+    )`;
+    const whereHit =
+      query.mode === "strict"
+        ? sql<boolean>`(${hitWhere} or ${exactMeaningMatch})`
+        : hitWhere;
 
     const rows = await db
       .select({
@@ -132,12 +148,7 @@ export const vocabularySearchSource: SearchSource = {
         and(
           eq(vocabularyWords.userId, scope.userId),
           eq(vocabularyWords.workspaceId, scope.workspaceId),
-          sql`(
-            ${title} ilike ${query.like}
-            or ${metadataMatch}
-            or ${bodyMatch}
-            or ${ftsMatch}
-          )`,
+          whereHit,
         ),
       )
       .orderBy(desc(score), desc(vocabularyWords.updatedAt))

@@ -1,3 +1,8 @@
+import {
+  DEFAULT_SEARCH_MODE,
+  fuzzyThresholdForQuery,
+  type SearchMode,
+} from "@/lib/search/mode";
 import type { PreparedQuery } from "@/lib/search/types";
 
 const MAX_QUERY_LENGTH = 80;
@@ -40,7 +45,10 @@ export function toPrefixTsQuery(tokens: string[]): string {
     .join(" & ");
 }
 
-export function prepareSearchQuery(raw: string): PreparedQuery | null {
+export function prepareSearchQuery(
+  raw: string,
+  mode: SearchMode = DEFAULT_SEARCH_MODE,
+): PreparedQuery | null {
   const trimmed = raw.trim().slice(0, MAX_QUERY_LENGTH);
   const tokens = tokenizeSearchQuery(trimmed);
   if (tokens.length === 0) return null;
@@ -58,5 +66,7 @@ export function prepareSearchQuery(raw: string): PreparedQuery | null {
     like: `%${normalized}%`,
     prefixLike: `${normalized}%`,
     tsQuery,
+    mode,
+    fuzzyThreshold: fuzzyThresholdForQuery(normalized),
   };
 }

@@ -2,12 +2,84 @@ import { sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import { SEARCH_RANK } from "@/lib/search/ranking";
 import type { PreparedQuery } from "@/lib/search/types";
 
+export function titlePredicateSql(title: SQLWrapper, query: PreparedQuery) {
+  if (query.mode === "strict") {
+    return sql<boolean>`lower(btrim(${title})) = ${query.normalized}`;
+  }
+  if (query.mode === "fuzzy") {
+    return sql<boolean>`(
+      ${title} ilike ${query.like}
+      or similarity(lower(${title}), ${query.normalized}) >= ${query.fuzzyThreshold}
+    )`;
+  }
+  return sql<boolean>`${title} ilike ${query.like}`;
+}
+
+/**
+ * Combine title / metadata / body / optional FTS according to search mode.
+ * Strict → title only. Contains → ILIKE paths (no prefix FTS). Fuzzy → title
+ * similarity + contains on secondary fields.
+ */
+export function hitWhereSql(args: {
+  title: SQLWrapper;
+  metadata: SQL;
+  body: SQL;
+  query: PreparedQuery;
+  fts?: SQL;
+}) {
+  const titlePred = titlePredicateSql(args.title, args.query);
+  if (args.query.mode === "strict") {
+    return titlePred;
+  }
+  if (args.query.mode === "contains") {
+    return sql<boolean>`(
+      ${titlePred}
+      or ${args.metadata}
+      or ${args.body}
+    )`;
+  }
+  return sql<boolean>`(
+    ${titlePred}
+    or ${args.metadata}
+    or ${args.body}
+  )`;
+}
+
 export function matchScoreSql(args: {
   title: SQLWrapper;
   metadata: SQL;
   body: SQL;
   query: PreparedQuery;
 }) {
+  if (args.query.mode === "strict") {
+    return sql<number>`case
+      when lower(btrim(${args.title})) = ${args.query.normalized}
+        then ${SEARCH_RANK.exactTitle}
+      else 0
+    end`.as("score");
+  }
+
+  if (args.query.mode === "fuzzy") {
+    return sql<number>`greatest(
+      case
+        when lower(btrim(${args.title})) = ${args.query.normalized}
+          then ${SEARCH_RANK.exactTitle}
+        when lower(${args.title}) like ${args.query.prefixLike}
+          then ${SEARCH_RANK.prefixTitle}
+        when ${args.title} ilike ${args.query.like}
+          then ${SEARCH_RANK.containsTitle}
+        when similarity(lower(${args.title}), ${args.query.normalized}) >= ${args.query.fuzzyThreshold}
+          then greatest(
+            40,
+            round(similarity(lower(${args.title}), ${args.query.normalized}) * 80)
+          )
+        else 0
+      end,
+      case when ${args.metadata} then ${SEARCH_RANK.metadata} else 0 end,
+      case when ${args.body} then ${SEARCH_RANK.body} else 0 end
+    )`.as("score");
+  }
+
   return sql<number>`greatest(
     case
       when lower(${args.title}) = ${args.query.normalized} then ${SEARCH_RANK.exactTitle}

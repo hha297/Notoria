@@ -5,6 +5,7 @@ import { presentSearchHit } from "@/lib/search/present";
 import { prepareSearchQuery } from "@/lib/search/query";
 import { compareSearchScores } from "@/lib/search/ranking";
 import { SEARCH_SOURCES } from "@/lib/search/sources";
+import { DEFAULT_SEARCH_MODE } from "@/lib/search/mode";
 import {
   GLOBAL_RESULT_LIMIT,
   PER_SOURCE_LIMIT,
@@ -16,7 +17,8 @@ export async function searchWorkspace(
   rawQuery: string,
   labels: SearchLabels,
 ): Promise<SearchResult[]> {
-  const query = prepareSearchQuery(rawQuery);
+  // Global search always uses contains — mode picker is vocabulary-only.
+  const query = prepareSearchQuery(rawQuery, DEFAULT_SEARCH_MODE);
   if (!query) return [];
 
   const [userId, workspace] = await Promise.all([

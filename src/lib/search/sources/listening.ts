@@ -1,7 +1,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { listeningLessons, workspaceFolders } from "@/db/schema";
-import { matchScoreSql, snippetAroundSql } from "@/lib/search/sql";
+import { hitWhereSql, matchScoreSql, snippetAroundSql } from "@/lib/search/sql";
 import type { SearchHit, SearchSource } from "@/lib/search/types";
 
 export const listeningSearchSource: SearchSource = {
@@ -47,11 +47,12 @@ export const listeningSearchSource: SearchSource = {
         and(
           eq(listeningLessons.userId, scope.userId),
           eq(listeningLessons.workspaceId, scope.workspaceId),
-          sql`(
-            ${title} ilike ${query.like}
-            or ${metadataMatch}
-            or ${bodyMatch}
-          )`,
+          hitWhereSql({
+            title,
+            metadata: metadataMatch,
+            body: bodyMatch,
+            query,
+          }),
         ),
       )
       .orderBy(desc(score), desc(listeningLessons.updatedAt))

@@ -1755,6 +1755,15 @@
     "clear": "Clear search",
     "shortcut": "Ctrl K",
     "resultsLabel": "Search results",
+    "modes": {
+      "label": "Search mode",
+      "strict": "Strict",
+      "contains": "Contains",
+      "fuzzy": "Fuzzy",
+      "strictHint": "Exact word or phrase only",
+      "containsHint": "Match text anywhere in the entry",
+      "fuzzyHint": "Allow typos and close spellings"
+    },
     "types": {
       "folder": "Folder"
     },
@@ -3617,6 +3626,23 @@
     "plan": "Adaptive practice",
     "planTitle": "Today's {minutes}-minute plan",
     "planMinutes": "~{count} min",
+    "planDetail": {
+      "cards": "{count, plural, one {# card} other {# cards}}",
+      "words": "{count, plural, one {# word} other {# words}}",
+      "speaking": "Short speaking session",
+      "listening": "Listening practice",
+      "writing": "Writing practice",
+      "theory": "Theory practice",
+      "keepGoing": "Keep your current rhythm"
+    },
+    "note": {
+      "emptyHistory": "You haven't built much learning history yet. Start with a few vocabulary reviews, a short speaking session, or a listening lesson and your coach will become more useful.",
+      "vocabSummary": "You have {mastered} mastered cards, {review} in review, and {learning} currently learning, with {newCount} new cards available in {language}.",
+      "dueCards": "There {count, plural, one {is # due card} other {are # due cards}}.",
+      "weakWords": "Words recently marked again or hard include {words}.",
+      "noSpeaking": "There are no speaking sessions in the last 7 days.",
+      "limitedActivity": "Your recent workspace activity is limited. Keep practicing and this coach will have more to work with."
+    },
     "startStep": "Start",
     "startPlan": "Start today's practice",
     "mistakes": "Practice from mistakes",

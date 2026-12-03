@@ -1440,18 +1440,40 @@
     display: none !important;
   }
 
+  /*
+    Shared rows across all steps: marker → title → body.
+    Subgrid keeps every header on one baseline and every
+    description on one baseline, even when titles wrap.
+    Track breaks wider than the shell so 6 columns are not cramped.
+  */
   .workflow-track {
-    flex-direction: row;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    align-items: start;
     gap: 0;
+    width: min(94rem, calc(100vw - 2.5rem));
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .workflow-node {
-    flex: 1 1 0;
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-row: span 3;
     justify-items: center;
+    align-items: start;
     text-align: center;
-    padding: 0 clamp(0.65rem, 1.4vw, 1.15rem);
+    padding: 0 clamp(0.4rem, 0.9vw, 0.85rem);
+    padding-bottom: 0;
+  }
+
+  .workflow-marker {
+    grid-row: 1;
+    margin-bottom: 0.85rem;
   }
 
   .workflow-line {
@@ -1470,7 +1492,31 @@
   }
 
   .workflow-copy {
-    padding-top: 0.85rem;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 2 / 4;
+    width: 100%;
+    min-width: 0;
+    padding-top: 0;
+    row-gap: 0.35rem;
+    align-items: start;
+    justify-items: center;
+  }
+
+  .workflow-copy h3 {
+    grid-row: 1;
+    width: 100%;
+    align-self: start;
+    font-size: clamp(1.02rem, 1.05vw, 1.12rem);
+  }
+
+  .workflow-copy p {
+    grid-row: 2;
+    width: 100%;
+    margin: 0;
+    align-self: start;
+    font-size: clamp(0.88rem, 0.92vw, 0.95rem);
+    line-height: 1.5;
   }
 
   .steps {

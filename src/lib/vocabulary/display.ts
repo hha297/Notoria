@@ -1,5 +1,11 @@
 import type { MultiFilterValue } from "@/lib/filters/multi-select";
 import { matchesMultiFilter, matchesMultiFilterAny } from "@/lib/filters/multi-select";
+import { levenshteinDistance, levenshteinSimilarity } from "@/lib/search/fuzzy";
+import {
+  DEFAULT_SEARCH_MODE,
+  fuzzyMaxDistance,
+  type SearchMode,
+} from "@/lib/search/mode";
 import { PARTS_OF_SPEECH } from "@/lib/vocabulary-tags";
 import type {
   VocabularyPosGroup,
@@ -76,17 +82,70 @@ export function visibleTags(
   };
 }
 
+function vocabularySearchFields(word: VocabularyWordRow) {
+  return [
+    word.word,
+    ...word.meanings.map((meaning) => meaning.meaning),
+  ]
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function matchesVocabularySearch(
+  word: VocabularyWordRow,
+  query: string,
+  mode: SearchMode,
+): boolean {
+  const fields = vocabularySearchFields(word);
+  if (fields.length === 0) return false;
+
+  if (mode === "strict") {
+    return fields.some((field) => field === query);
+  }
+
+  if (mode === "contains") {
+    return fields.some((field) => field.includes(query));
+  }
+
+  const maxDist = fuzzyMaxDistance(query);
+  return fields.some((field) => {
+    if (field.includes(query) || query.includes(field)) return true;
+    if (Math.abs(field.length - query.length) > maxDist + 1) return false;
+    return levenshteinDistance(field, query) <= maxDist;
+  });
+}
+
+function vocabularySearchRank(
+  word: VocabularyWordRow,
+  query: string,
+  mode: SearchMode,
+): number {
+  const fields = vocabularySearchFields(word);
+  let best = 0;
+  for (const field of fields) {
+    if (field === query) best = Math.max(best, 100);
+    else if (field.startsWith(query)) best = Math.max(best, 85);
+    else if (field.includes(query)) best = Math.max(best, 70);
+    else if (mode === "fuzzy") {
+      best = Math.max(best, Math.round(levenshteinSimilarity(field, query) * 80));
+    }
+  }
+  return best;
+}
+
 export function filterVocabularyWords(
   words: VocabularyWordRow[],
   options: {
     search: string;
     partOfSpeechFilter: MultiFilterValue;
     tagFilter: MultiFilterValue;
+    mode?: SearchMode;
   },
 ) {
   const query = options.search.trim().toLowerCase();
+  const mode = options.mode ?? DEFAULT_SEARCH_MODE;
 
-  return words.filter((word) => {
+  const filtered = words.filter((word) => {
     if (!matchesMultiFilter(options.partOfSpeechFilter, word.partOfSpeech)) {
       return false;
     }
@@ -104,14 +163,19 @@ export function filterVocabularyWords(
       return true;
     }
 
-    const haystack = [
-      word.word,
-      ...word.meanings.map((meaning) => meaning.meaning),
-    ]
-      .join(" ")
-      .toLowerCase();
+    return matchesVocabularySearch(word, query, mode);
+  });
 
-    return haystack.includes(query);
+  if (!query) return filtered;
+
+  return [...filtered].sort((left, right) => {
+    const rankDelta =
+      vocabularySearchRank(right, query, mode) -
+      vocabularySearchRank(left, query, mode);
+    if (rankDelta !== 0) return rankDelta;
+    return left.word.localeCompare(right.word, undefined, {
+      sensitivity: "base",
+    });
   });
 }
 

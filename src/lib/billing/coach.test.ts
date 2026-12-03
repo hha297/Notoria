@@ -181,8 +181,8 @@ describe("coach empty state and note fallback", () => {
 
   it("builds a deterministic note from facts only", () => {
     const note = buildDeterministicCoachNote(facts());
-    expect(note).toContain("1 mastered");
-    expect(note).toContain("8 cards due");
+    expect(note).toContain("1 mastered cards");
+    expect(note).toContain("8 due cards");
     expect(note).toContain("Ahdas");
     expect(note).toContain("Suomi");
     expect(note).not.toContain("B1");

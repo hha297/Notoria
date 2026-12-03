@@ -46,7 +46,8 @@ export type LearningCoachContext = {
     practicePlan: Array<{
       type: CoachRecommendationType;
       estimatedMinutes: number;
-      detail: string;
+      detailKey: string;
+      detailCount: number | null;
     }>;
     crossModule: Array<{ type: string; reason: string }>;
     trendsAvailable: boolean;
@@ -136,7 +137,8 @@ export function buildLearningCoachContext(
       practicePlan: snapshot.practicePlan.slice(0, 4).map((step) => ({
         type: step.type,
         estimatedMinutes: step.estimatedMinutes,
-        detail: step.detail,
+        detailKey: step.detailKey,
+        detailCount: step.detailCount ?? null,
       })),
       crossModule: snapshot.crossModule.slice(0, 3).map((hint) => ({
         type: hint.type,

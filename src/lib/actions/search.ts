@@ -5,7 +5,11 @@ import { PARTS_OF_SPEECH } from "@/lib/vocabulary-tags";
 import { normalizePartOfSpeechKey } from "@/lib/vocabulary/export/group-rows";
 import { isKnownTheoryCategory } from "@/lib/theory/content";
 import { searchWorkspace } from "@/lib/search/run";
-import type { SearchLabels, SearchResult, SearchResultType } from "@/lib/search/types";
+import type {
+  SearchLabels,
+  SearchResult,
+  SearchResultType,
+} from "@/lib/search/types";
 
 const POS_SET = new Set<string>(PARTS_OF_SPEECH);
 const NAV_TYPES = new Set([

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AI_OUTPUT_TOKENS } from "@/lib/ai/bounds";
 import { createOpenAiClient } from "@/lib/ai/openai-client";
 import {
@@ -6,11 +7,12 @@ import {
   coachFactsForPrompt,
   hashCoachFacts,
   type CoachFacts,
+  type CoachNoteTranslator,
 } from "@/lib/billing/coach-model";
 import { aiSystemPrompt } from "@/lib/ai/system-prompt";
 
 const NOTE_TTL_MS = 30 * 60 * 1000;
-const NOTE_CACHE_VERSION = "v3";
+const NOTE_CACHE_VERSION = "v4";
 
 const aiNoteSchema = z.object({
   summary: z.string().trim().min(1).max(600),
@@ -32,6 +34,11 @@ export function clearCoachNoteCache() {
   noteCache.clear();
 }
 
+async function coachNoteTranslator(): Promise<CoachNoteTranslator> {
+  const t = await getTranslations("coach.note");
+  return (key, values) => t(key, values);
+}
+
 export async function resolveCoachNote(input: {
   userId: string;
   workspaceId: string;
@@ -50,8 +57,10 @@ export async function resolveCoachNote(input: {
     return { note: cached.note, source: "ai" };
   }
 
-  const aiNote = await generateAiCoachNote(input.facts);
-  const note = aiNote ?? buildDeterministicCoachNote(input.facts);
+  const locale = await getLocale();
+  const aiNote = await generateAiCoachNote(input.facts, locale);
+  const tNote = await coachNoteTranslator();
+  const note = aiNote ?? buildDeterministicCoachNote(input.facts, tNote);
   const source = aiNote ? "ai" : "deterministic";
 
   if (aiNote) {
@@ -67,7 +76,7 @@ export async function resolveCoachNote(input: {
   return { note, source };
 }
 
-async function generateAiCoachNote(facts: CoachFacts) {
+async function generateAiCoachNote(facts: CoachFacts, locale: string) {
   const client = createOpenAiClient({ timeoutMs: 20_000, requireKey: false });
   if (!client) return null;
 
@@ -83,6 +92,7 @@ async function generateAiCoachNote(facts: CoachFacts) {
         "If a fact is missing or zero, do not invent a stand-in value.",
         "Keep the summary to 2 or 3 concise sentences.",
         "Recommendations are chosen separately; do not invent new practice destinations.",
+        `Write the summary in the learner's UI language (BCP-47: ${locale}).`,
       ].join(" "),
     );
 
