@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "अवर्गीकृत",
     "groupCount": "{count, plural, one {# शब्द} other {# शब्द}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} / {count}",
     "pageOf": "पृष्ठ {page} / {totalPages}",
     "previousPage": "पिछला पृष्ठ",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "शब्दावली संपादित करें",
       "needMoreWordsTitle": "और शब्दावली चाहिए",
       "needMoreWordsDescription": "इस अभ्यास का उपयोग करने के लिए इस वर्कस्पेस में अर्थ सहित कम से कम {count} शब्द जोड़ें।",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "आपके फ़िल्टर से कोई शब्द मेल नहीं खाता। जारी रखने के लिए उन्हें समायोजित करें।"
     },
     "fillInBlank": {

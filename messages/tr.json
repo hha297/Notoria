@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Kategorisiz",
     "groupCount": "{count, plural, one {# kelime} other {# kelime}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} / {count}",
     "pageOf": "Sayfa {page} / {totalPages}",
     "previousPage": "Önceki sayfa",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Kelime bilgisini düzenle",
       "needMoreWordsTitle": "Daha fazla kelime gerekli",
       "needMoreWordsDescription": "Bu alıştırmayı kullanmak için bu çalışma alanında anlamı olan en az {count} kelime ekleyin.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Filtrelerinize uyan kelime yok. Devam etmek için filtreleri ayarlamayı deneyin."
     },
     "fillInBlank": {

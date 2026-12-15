@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "未分类",
     "groupCount": "{count, plural, one {# 个单词} other {# 个单词}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} / {count}",
     "pageOf": "第 {page} / {totalPages} 页",
     "previousPage": "上一页",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "编辑词汇",
       "needMoreWordsTitle": "需要更多词汇",
       "needMoreWordsDescription": "请在此工作区至少添加 {count} 个带释义的单词，才能使用此练习。",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "没有符合筛选条件的单词。请调整筛选后继续。"
     },
     "fillInBlank": {

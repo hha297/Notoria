@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "অশ্রেণীবদ্ধ",
     "groupCount": "{count, plural, one {#টি শব্দ} other {#টি শব্দ}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{count}-এর মধ্যে {start}–{end}",
     "pageOf": "পৃষ্ঠা {page} / {totalPages}",
     "previousPage": "পূর্ববর্তী পৃষ্ঠা",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "শব্দভাণ্ডার সম্পাদনা",
       "needMoreWordsTitle": "আরও শব্দভাণ্ডার দরকার",
       "needMoreWordsDescription": "এই অনুশীলনী ব্যবহার করতে এই ওয়ার্কস্পেসে অর্থসহ কমপক্ষে {count}টি শব্দ যোগ করুন।",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "কোনো শব্দ আপনার ফিল্টারের সাথে মিলছে না। চালিয়ে যেতে সেগুলো সমন্বয় করে দেখুন।"
     },
     "fillInBlank": {

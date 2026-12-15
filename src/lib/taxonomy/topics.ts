@@ -260,7 +260,9 @@ export function canonicalizeTopicId(raw: string): TopicId | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   if (isTopicId(trimmed)) return trimmed;
-  return TOPIC_ID_ALIASES[trimmed.toLowerCase()] ?? null;
+  const lower = trimmed.toLowerCase();
+  if (isTopicId(lower)) return lower;
+  return TOPIC_ID_ALIASES[lower] ?? null;
 }
 
 /** Resolve a raw stored/display usage value to a canonical usage id. */
@@ -270,7 +272,11 @@ export function canonicalizeUsageId(raw: string): UsageId | LegacyUsageId | null
   if (isKnownUsageId(trimmed)) {
     return trimmed as UsageId | LegacyUsageId;
   }
-  return USAGE_ID_ALIASES[trimmed.toLowerCase()] ?? null;
+  const lower = trimmed.toLowerCase();
+  if (isKnownUsageId(lower)) {
+    return lower as UsageId | LegacyUsageId;
+  }
+  return USAGE_ID_ALIASES[lower] ?? null;
 }
 
 export function topicPromptLabel(topic: string | null | undefined): string {

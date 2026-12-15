@@ -4,6 +4,7 @@ import {
   matchesMultiFilter,
   matchesMultiFilterAny,
   multiFilterKey,
+  nextSingleFilterValue,
   normalizeMultiFilterValue,
   toggleMultiFilterValue,
 } from "@/lib/filters/multi-select";
@@ -65,5 +66,21 @@ describe("multi-select filters", () => {
 
   it("builds a stable key for session cache", () => {
     expect(multiFilterKey(["b", "a"])).toBe("a,b");
+  });
+
+  it("keeps the first real dropdown choice when a blank event follows", () => {
+    const allowed = new Set(["noun", "verb", "custom:pikkusana"]);
+    const first = nextSingleFilterValue([], "noun", allowed);
+    expect(first).toEqual(["noun"]);
+    expect(nextSingleFilterValue(first, "", allowed)).toEqual(["noun"]);
+    expect(nextSingleFilterValue(first, null, allowed)).toEqual(["noun"]);
+    expect(nextSingleFilterValue(first, "not-a-real-option", allowed)).toEqual([
+      "noun",
+    ]);
+    expect(nextSingleFilterValue(first, "verb", allowed)).toEqual(["verb"]);
+    expect(nextSingleFilterValue(first, "custom:pikkusana", allowed)).toEqual([
+      "custom:pikkusana",
+    ]);
+    expect(nextSingleFilterValue(["verb"], "__all__", allowed)).toEqual([]);
   });
 });

@@ -11,12 +11,15 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   formatMultiFilterLabel,
+  nextSingleFilterValue,
   toggleMultiFilterValue,
   type MultiFilterValue,
 } from "@/lib/filters/multi-select";
@@ -36,6 +39,10 @@ type MultiFilterSelectProps = {
   values: MultiFilterValue;
   onChange: (values: MultiFilterValue) => void;
   emptyLabel: string;
+  /** One choice replaces the previous and closes the menu. */
+  selectionMode?: "multiple" | "single";
+  /** Single mode only. Hide the “all” row when the choice cannot be cleared. */
+  includeAll?: boolean;
   options?: MultiFilterOption[];
   groups?: MultiFilterOptionGroup[];
   /** Optional caption above the trigger (e.g. exercise filter bars). */
@@ -59,6 +66,8 @@ export function MultiFilterSelect({
   values,
   onChange,
   emptyLabel,
+  selectionMode = "multiple",
+  includeAll = true,
   options = [],
   groups = [],
   label,
@@ -123,6 +132,17 @@ export function MultiFilterSelect({
     onChange(toggleMultiFilterValue(values, value));
   }
 
+  function chooseOne(value: string) {
+    if (!value) return;
+    const next = nextSingleFilterValue(
+      values,
+      value,
+      new Set(labelByValue.keys()),
+    );
+    if (next !== values) onChange(next);
+    setOpen(false);
+  }
+
   function handleOpenChange(next: boolean) {
     setOpen(next);
     if (!next) setQuery("");
@@ -173,24 +193,35 @@ export function MultiFilterSelect({
           </div>
         ) : null}
 
-        {filteredOptions.map((option) => (
-          <DropdownMenuCheckboxItem
-            key={option.value}
-            checked={values.includes(option.value)}
-            onCheckedChange={() => toggle(option.value)}
-            className="cursor-pointer"
+        {selectionMode === "single" ? (
+          <DropdownMenuRadioGroup
+            value={values[0] ?? "__all__"}
+            onValueChange={chooseOne}
           >
-            {option.label}
-          </DropdownMenuCheckboxItem>
-        ))}
-
-        {filteredGroups.map((group, index) => (
-          <DropdownMenuGroup key={group.label}>
-            {index > 0 || filteredOptions.length > 0 ? (
-              <DropdownMenuSeparator />
+            {includeAll ? (
+              <DropdownMenuRadioItem value="__all__">
+                {emptyLabel}
+              </DropdownMenuRadioItem>
             ) : null}
-            <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
-            {group.options.map((option) => (
+            {filteredOptions.map((option) => (
+              <DropdownMenuRadioItem key={option.value} value={option.value}>
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+            {filteredGroups.map((group) => (
+              <DropdownMenuGroup key={group.label}>
+                <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+                {group.options.map((option) => (
+                  <DropdownMenuRadioItem key={option.value} value={option.value}>
+                    {option.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuGroup>
+            ))}
+          </DropdownMenuRadioGroup>
+        ) : (
+          <>
+            {filteredOptions.map((option) => (
               <DropdownMenuCheckboxItem
                 key={option.value}
                 checked={values.includes(option.value)}
@@ -200,8 +231,27 @@ export function MultiFilterSelect({
                 {option.label}
               </DropdownMenuCheckboxItem>
             ))}
-          </DropdownMenuGroup>
-        ))}
+
+            {filteredGroups.map((group, index) => (
+              <DropdownMenuGroup key={group.label}>
+                {index > 0 || filteredOptions.length > 0 ? (
+                  <DropdownMenuSeparator />
+                ) : null}
+                <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+                {group.options.map((option) => (
+                  <DropdownMenuCheckboxItem
+                    key={option.value}
+                    checked={values.includes(option.value)}
+                    onCheckedChange={() => toggle(option.value)}
+                    className="cursor-pointer"
+                  >
+                    {option.label}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuGroup>
+            ))}
+          </>
+        )}
 
         {!hasVisibleOptions ? (
           <p className="px-1.5 py-2 text-sm text-muted-foreground">
@@ -209,7 +259,7 @@ export function MultiFilterSelect({
           </p>
         ) : null}
 
-        {values.length > 0 ? (
+        {selectionMode === "multiple" && values.length > 0 ? (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -231,11 +281,11 @@ export function MultiFilterSelect({
   }
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("flex flex-col gap-2", className)}>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      {trigger}
+      <div className="min-w-0">{trigger}</div>
     </div>
   );
 }

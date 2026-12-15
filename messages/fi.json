@@ -536,6 +536,10 @@
     },
     "uncategorizedPos": "Luokittelematon",
     "groupCount": "{count, plural, one {# sana} other {# sanaa}}",
+    "seeAll": "Näytä kaikki",
+    "dictionaryBack": "Takaisin sanastoon",
+    "dictionaryEmpty": "Tässä sanaluokassa ei ole vielä sanoja.",
+    "dictionaryCount": "{count, plural, one {# hakusana} other {# hakusanaa}}",
     "groupPageRange": "{start}–{end} / {count}",
     "pageOf": "Sivu {page} / {totalPages}",
     "previousPage": "Edellinen sivu",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Muokkaa sanastoa",
       "needMoreWordsTitle": "Tarvitaan lisää sanastoa",
       "needMoreWordsDescription": "Lisää vähintään {count} merkityksellistä sanaa työtilaan käyttääksesi tätä harjoitusta.",
+      "filterTooFewTitle": "Liian vähän sanoja tälle suodattimelle",
+      "filterTooFewDescription": "Tämä suodatin löytää {count, plural, one {# sanan} other {# sanaa}}. Harjoitus tarvitsee vähintään {min}.",
       "noFiltered": "Yksikään sana ei vastaa suodattimia. Kokeile muuttaa suodattimia."
     },
     "fillInBlank": {

@@ -25,7 +25,21 @@ export function usePracticeDeckWords(
       partOfSpeech: filters.partOfSpeech,
       status: filters.status,
     }),
-    queryFn: () => getFlashcardWords({ filters }),
+    queryFn: ({ queryKey }) => {
+      const selected = queryKey[4] as {
+        tag?: string[];
+        partOfSpeech?: string[];
+        status?: string[];
+      };
+      return getFlashcardWords({
+        filters: {
+          ...filters,
+          tag: selected?.tag ?? filters.tag,
+          partOfSpeech: selected?.partOfSpeech ?? filters.partOfSpeech,
+          status: selected?.status ?? filters.status,
+        },
+      });
+    },
     enabled: Boolean(workspaceId) && filtersActive,
   });
 
@@ -35,6 +49,6 @@ export function usePracticeDeckWords(
 
   return {
     words: query.data ?? [],
-    isLoading: query.isPending || (query.isFetching && !query.data),
+    isLoading: query.data === undefined && (query.isPending || query.isFetching),
   };
 }

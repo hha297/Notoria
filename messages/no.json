@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Ukategorisert",
     "groupCount": "{count, plural, one {# ord} other {# ord}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} av {count}",
     "pageOf": "Side {page} av {totalPages}",
     "previousPage": "Forrige side",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Rediger vocabulary",
       "needMoreWordsTitle": "Trenger mer vocabulary",
       "needMoreWordsDescription": "Legg til minst {count} ord med betydninger i denne arbeidsplassen for å bruke denne øvelsen.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Ingen ord matcher filtrene dine. Prøv å justere dem for å fortsette."
     },
     "fillInBlank": {

@@ -314,15 +314,9 @@
   gap: 1rem;
 }
 
-/* Nested meanings sit inside the word form — indent from the section edge. */
+/* Header sits on the card edge; rows below keep their own inset. */
 .vocab-composer-section[data-composer="meaning"] .vocab-composer-block {
-  padding-left: 0.35rem;
-}
-
-@media (min-width: 640px) {
-  .vocab-composer-section[data-composer="meaning"] .vocab-composer-block {
-    padding-left: 0.75rem;
-  }
+  padding-left: 0;
 }
 
 /* Example sentences nested under a meaning — inset with the cards. */
@@ -2263,6 +2257,19 @@
     var(--surface-elevated) 94%,
     var(--module-vocab-bg)
   );
+}
+
+@media (min-width: 640px) {
+  .vocab-composer-page
+    .vocab-composer-section[data-composer="meaning"]
+    .vocab-composer-block
+    > .vocab-composer-section-head,
+  .vocab-composer-page
+    .vocab-composer-section[data-composer="example"]
+    .vocab-composer-block
+    > .vocab-composer-section-head {
+    border-radius: 0 0.85rem 0 0;
+  }
 }
 
 .vocab-composer-page

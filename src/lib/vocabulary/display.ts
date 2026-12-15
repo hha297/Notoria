@@ -1,5 +1,5 @@
 import type { MultiFilterValue } from "@/lib/filters/multi-select";
-import { matchesMultiFilter, matchesMultiFilterAny } from "@/lib/filters/multi-select";
+import { matchesMultiFilterAny } from "@/lib/filters/multi-select";
 import { levenshteinDistance, levenshteinSimilarity } from "@/lib/search/fuzzy";
 import {
   DEFAULT_SEARCH_MODE,
@@ -27,12 +27,31 @@ export function isVocabularyViewMode(value: unknown): value is VocabularyViewMod
   return value === "list" || value === "cards";
 }
 
+/** Canonical POS slug, ignoring case and surrounding space. */
+export function canonicalPartOfSpeech(
+  pos: string | null | undefined,
+): (typeof PARTS_OF_SPEECH)[number] | null {
+  const key = (pos ?? "").trim().toLowerCase();
+  if (!key) return null;
+  return (PARTS_OF_SPEECH as readonly string[]).includes(key)
+    ? (key as (typeof PARTS_OF_SPEECH)[number])
+    : null;
+}
+
 export function isKnownPartOfSpeech(
   pos: string | null | undefined,
 ): pos is (typeof PARTS_OF_SPEECH)[number] {
-  return Boolean(
-    pos && PARTS_OF_SPEECH.includes(pos as (typeof PARTS_OF_SPEECH)[number]),
-  );
+  return canonicalPartOfSpeech(pos) !== null;
+}
+
+export function matchesPartOfSpeechFilter(
+  selected: MultiFilterValue,
+  candidate: string | null | undefined,
+) {
+  if (selected.length === 0) return true;
+  const key = canonicalPartOfSpeech(candidate);
+  if (!key) return false;
+  return selected.some((value) => canonicalPartOfSpeech(value) === key);
 }
 
 export function previewMeanings(
@@ -146,7 +165,7 @@ export function filterVocabularyWords(
   const mode = options.mode ?? DEFAULT_SEARCH_MODE;
 
   const filtered = words.filter((word) => {
-    if (!matchesMultiFilter(options.partOfSpeechFilter, word.partOfSpeech)) {
+    if (!matchesPartOfSpeechFilter(options.partOfSpeechFilter, word.partOfSpeech)) {
       return false;
     }
 
@@ -206,9 +225,7 @@ export function groupVocabularyWordsByPos(
   const buckets = new Map<string, VocabularyWordRow[]>();
 
   for (const word of words) {
-    const key = isKnownPartOfSpeech(word.partOfSpeech)
-      ? word.partOfSpeech
-      : UNCATEGORIZED_POS_KEY;
+    const key = canonicalPartOfSpeech(word.partOfSpeech) ?? UNCATEGORIZED_POS_KEY;
     const bucket = buckets.get(key);
     if (bucket) {
       bucket.push(word);
@@ -232,6 +249,36 @@ export function groupVocabularyWordsByPos(
   }
 
   return groups;
+}
+
+const DICTIONARY_LOCALE = "fi";
+
+/** A–Z dictionary order. Finnish collation keeps ä/ö after z. */
+export function sortVocabularyDictionary(
+  words: VocabularyWordRow[],
+): VocabularyWordRow[] {
+  return [...words].sort((a, b) =>
+    a.word.localeCompare(b.word, DICTIONARY_LOCALE, { sensitivity: "base" }),
+  );
+}
+
+export function dictionaryLetter(word: string): string {
+  const trimmed = word.trim();
+  if (!trimmed) return "#";
+  const first = Array.from(trimmed)[0] ?? "#";
+  return first.toLocaleUpperCase(DICTIONARY_LOCALE);
+}
+
+/** Every word of one part of speech, sorted for the dictionary view. */
+export function wordsForPartOfSpeech(
+  words: VocabularyWordRow[],
+  pos: string,
+): VocabularyWordRow[] {
+  const key = canonicalPartOfSpeech(pos);
+  if (!key) return [];
+  return sortVocabularyDictionary(
+    words.filter((word) => canonicalPartOfSpeech(word.partOfSpeech) === key),
+  );
 }
 
 export function buildPageList(

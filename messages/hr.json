@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Nekategorisano",
     "groupCount": "{count, plural, one {# reč} other {# riječi}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} od {count}",
     "pageOf": "Stranica {page} od {totalPages}",
     "previousPage": "Prethodna stranica",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Promijeni vokabular",
       "needMoreWordsTitle": "Potrebno je više vokabulara",
       "needMoreWordsDescription": "Dodajte barem {count} riječi sa značenjima u ovom radnom prostoru da koristite ovu vježbu.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Nedna reč ne odgovara filterima. Pokušajte ih prilagoditi da nastavite."
     },
     "fillInBlank": {

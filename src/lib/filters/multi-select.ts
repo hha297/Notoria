@@ -71,3 +71,18 @@ export function formatMultiFilterLabel(
 export function multiFilterKey(values: MultiFilterValue) {
   return [...values].sort().join(",");
 }
+
+/**
+ * One dropdown choice replaces the previous.
+ * Blank or unknown menu events keep the current selection so the first real click is not wiped.
+ */
+export function nextSingleFilterValue(
+  current: MultiFilterValue,
+  incoming: string | null | undefined,
+  allowed: ReadonlySet<string>,
+): MultiFilterValue {
+  if (incoming == null || incoming === "") return current;
+  if (incoming === "__all__") return [];
+  if (!allowed.has(incoming)) return current;
+  return current.length === 1 && current[0] === incoming ? current : [incoming];
+}

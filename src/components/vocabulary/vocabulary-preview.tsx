@@ -18,7 +18,8 @@ import {
   isNotesDocEmpty,
   parseVocabularyNotes,
 } from "@/lib/vocabulary/notes-content";
-import { getTagLabel, PARTS_OF_SPEECH } from "@/lib/vocabulary-tags";
+import { getTagLabel } from "@/lib/vocabulary-tags";
+import { canonicalPartOfSpeech } from "@/lib/vocabulary/display";
 import type { VocabularySynonymRef } from "@/lib/vocabulary/synonyms";
 
 type VocabularyPreviewProps = {
@@ -123,11 +124,7 @@ export function VocabularyPreview({
     );
   }
 
-  const knownPos =
-    partOfSpeech &&
-    PARTS_OF_SPEECH.includes(partOfSpeech as (typeof PARTS_OF_SPEECH)[number])
-      ? (partOfSpeech as (typeof PARTS_OF_SPEECH)[number])
-      : null;
+  const knownPos = canonicalPartOfSpeech(partOfSpeech);
   const partOfSpeechLabel = knownPos
     ? tPos(knownPos)
     : partOfSpeech?.trim() || null;
