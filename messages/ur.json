@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "غیر زمرہ بند",
     "groupCount": "{count, plural, one {# لفظ} other {# الفاظ}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{count} میں سے {start}–{end}",
     "pageOf": "صفحہ {page} از {totalPages}",
     "previousPage": "پچھلا صفحہ",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "ذخیرہ الفاظ میں ترمیم",
       "needMoreWordsTitle": "مزید ذخیرہ الفاظ درکار",
       "needMoreWordsDescription": "اس مشق کے لیے اس ورکسپیس میں معانی والے کم از کم {count} الفاظ شامل کریں۔",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "آپ کے فلٹرز سے کوئی الفاظ نہیں ملتے۔ جاری رکھنے کے لیے انہیں ایڈجسٹ کریں۔"
     },
     "fillInBlank": {

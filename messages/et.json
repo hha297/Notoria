@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Kategoriseerimata",
     "groupCount": "{count, plural, one {# sõna} other {# sõna}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} / {count}",
     "pageOf": "Leht {page} / {totalPages}",
     "previousPage": "Eelmine leht",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Muuda sõnavara",
       "needMoreWordsTitle": "Vaja rohkem sõnavara",
       "needMoreWordsDescription": "Lisa selles tööruumis vähemalt {count} tähendusega sõna, et seda harjutust kasutada.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Ükski sõna ei vasta filtritele. Proovi neid kohandada, et jätkata."
     },
     "fillInBlank": {

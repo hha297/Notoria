@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   buildPageList,
+  dictionaryLetter,
   filterVocabularyWords,
   findDifficultyTag,
   groupVocabularyWordsByPos,
   previewMeanings,
   sortVocabularyWords,
   visibleTags,
+  wordsForPartOfSpeech,
 } from "@/lib/vocabulary/display";
+import { tagsEqualForFilter } from "@/lib/vocabulary-tags";
 import type { VocabularyWordRow } from "@/lib/vocabulary/types";
 
 function word(
@@ -104,6 +107,97 @@ describe("filter and sort", () => {
     expect(sorted.map((item) => item.word)).toEqual(["Ajokortti", "Juosta"]);
     expect(words.map((item) => item.word)).toEqual(["Ajokortti", "Juosta"]);
   });
+
+  it("matches a part of speech ignoring case and surrounding space", () => {
+    const mixed = [
+      word({ id: "1", word: "koira", partOfSpeech: " Noun " }),
+      word({ id: "2", word: "juosta", partOfSpeech: "verb" }),
+    ];
+    expect(
+      filterVocabularyWords(mixed, {
+        search: "",
+        partOfSpeechFilter: ["noun"],
+        tagFilter: [],
+      }).map((item) => item.id),
+    ).toEqual(["1"]);
+  });
+
+  it("matches a tag, including several tags on one word", () => {
+    const tagged = [
+      word({
+        id: "1",
+        word: "pieni",
+        partOfSpeech: "adjective",
+        tags: [
+          { id: "a", tag: "custom:pikkusana" },
+          { id: "b", tag: "A1" },
+        ],
+      }),
+      word({
+        id: "2",
+        word: "iso",
+        partOfSpeech: "adjective",
+        tags: [{ id: "c", tag: "grammar" }],
+      }),
+    ];
+    expect(
+      filterVocabularyWords(tagged, {
+        search: "",
+        partOfSpeechFilter: [],
+        tagFilter: ["a1"],
+      }).map((item) => item.id),
+    ).toEqual(["1"]);
+    expect(
+      filterVocabularyWords(tagged, {
+        search: "",
+        partOfSpeechFilter: [],
+        tagFilter: ["custom:Pikkusana"],
+      }).map((item) => item.id),
+    ).toEqual(["1"]);
+  });
+
+  it("applies POS and tag together, then restores the full list when cleared", () => {
+    const bank = [
+      word({
+        id: "1",
+        word: "koira",
+        partOfSpeech: "noun",
+        meanings: [
+          { id: "m1", meaning: "dog", sortOrder: 0 },
+          { id: "m2", meaning: "hound", sortOrder: 1 },
+        ],
+        tags: [{ id: "a", tag: "a1" }, { id: "b", tag: "custom:eläin" }],
+      }),
+      word({
+        id: "2",
+        word: "kissa",
+        partOfSpeech: "noun",
+        tags: [{ id: "c", tag: "grammar" }],
+      }),
+    ];
+
+    const both = filterVocabularyWords(bank, {
+      search: "",
+      partOfSpeechFilter: ["noun"],
+      tagFilter: ["custom:eläin"],
+    });
+    expect(both.map((item) => item.id)).toEqual(["1"]);
+    expect(both[0]?.meanings).toHaveLength(2);
+
+    const cleared = filterVocabularyWords(bank, {
+      search: "",
+      partOfSpeechFilter: [],
+      tagFilter: [],
+    });
+    expect(cleared.map((item) => item.id)).toEqual(["1", "2"]);
+
+    const switched = filterVocabularyWords(bank, {
+      search: "",
+      partOfSpeechFilter: ["verb"],
+      tagFilter: [],
+    });
+    expect(switched).toEqual([]);
+  });
 });
 
 describe("groupVocabularyWordsByPos", () => {
@@ -111,9 +205,35 @@ describe("groupVocabularyWordsByPos", () => {
     const groups = groupVocabularyWordsByPos([
       word({ id: "1", word: "a", partOfSpeech: "verb" }),
       word({ id: "2", word: "b", partOfSpeech: null }),
-      word({ id: "3", word: "c", partOfSpeech: "noun" }),
+      word({ id: "3", word: "c", partOfSpeech: "Noun" }),
     ]);
     expect(groups.map((group) => group.key)).toEqual(["noun", "verb", "__none__"]);
+  });
+});
+
+describe("wordsForPartOfSpeech", () => {
+  it("returns every match in Finnish alphabetical order", () => {
+    const entries = wordsForPartOfSpeech(
+      [
+        word({ id: "1", word: "Öylätti", partOfSpeech: "noun" }),
+        word({ id: "2", word: "äiti", partOfSpeech: "NOUN" }),
+        word({ id: "3", word: "auto", partOfSpeech: "noun" }),
+        word({ id: "4", word: "juosta", partOfSpeech: "verb" }),
+      ],
+      "noun",
+    );
+    expect(entries.map((item) => item.word)).toEqual(["auto", "äiti", "Öylätti"]);
+    expect(entries.map((item) => dictionaryLetter(item.word))).toEqual(["A", "Ä", "Ö"]);
+  });
+});
+
+describe("tagsEqualForFilter", () => {
+  it("matches legacy topic ids and spaced custom tags", () => {
+    expect(tagsEqualForFilter("people_family_relationships", "people")).toBe(true);
+    expect(tagsEqualForFilter("everyday_life", "daily")).toBe(true);
+    expect(tagsEqualForFilter("custom:Verbi + Missä", "custom:Verbi  +  Missä")).toBe(
+      true,
+    );
   });
 });
 

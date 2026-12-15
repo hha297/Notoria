@@ -18,6 +18,7 @@ import {
   matchesMultiFilter,
   matchesMultiFilterAny,
 } from "@/lib/filters/multi-select";
+import { matchesPartOfSpeechFilter } from "@/lib/vocabulary/display";
 import { getActiveWorkspace, requireActiveWorkspace } from "@/lib/workspace";
 import type {
   FlashcardCardDirection,
@@ -177,11 +178,11 @@ export async function getFlashcardWords(params?: {
       const partOfSpeech =
         "partOfSpeech" in row ? (row.partOfSpeech as string | null) : null;
       const status = "status" in row ? (row.status as string) : null;
-      if (!matchesMultiFilter(filters.partOfSpeech, partOfSpeech)) return false;
+      if (!matchesPartOfSpeechFilter(filters.partOfSpeech.slice(0, 1), partOfSpeech)) return false;
       if (!matchesMultiFilter(filters.status, status)) return false;
       if (
         !matchesMultiFilterAny(
-          filters.tag,
+          filters.tag.slice(0, 1),
           tagsByWordId.get(row.id) ?? [],
         )
       ) {

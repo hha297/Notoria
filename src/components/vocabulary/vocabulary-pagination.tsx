@@ -12,6 +12,7 @@ type VocabularyPaginationProps = {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  rangeLabel?: string;
   className?: string;
 };
 
@@ -19,12 +20,13 @@ export function VocabularyPagination({
   page,
   totalPages,
   onPageChange,
+  rangeLabel,
   className,
 }: VocabularyPaginationProps) {
   const t = useTranslations("vocabulary");
   const pageItems = buildPageList(page, totalPages);
 
-  if (totalPages <= 1) {
+  if (totalPages <= 1 && !rangeLabel) {
     return null;
   }
 
@@ -35,9 +37,17 @@ export function VocabularyPagination({
         className,
       )}
     >
-      <p className="text-xs text-muted-foreground">
-        {t("pageOf", { page, totalPages })}
-      </p>
+      <div className={mx(featureStyles, "vocab-pagination-meta")}>
+        {rangeLabel ? (
+          <p className="text-sm font-medium text-muted-foreground">{rangeLabel}</p>
+        ) : null}
+        {totalPages > 1 ? (
+          <p className="text-sm font-medium text-muted-foreground">
+            {t("pageOf", { page, totalPages })}
+          </p>
+        ) : null}
+      </div>
+      {totalPages > 1 ? (
       <div className="flex flex-wrap items-center gap-1">
         <Button
           type="button"
@@ -93,6 +103,7 @@ export function VocabularyPagination({
           <ChevronRight className="size-4" />
         </Button>
       </div>
+      ) : null}
     </div>
   );
 }

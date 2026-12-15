@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Sense categoria",
     "groupCount": "{count, plural, one {# paraula} other {# paraules}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} de {count}",
     "pageOf": "Pàgina {page} de {totalPages}",
     "previousPage": "Pàgina anterior",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Editar el vocabulari",
       "needMoreWordsTitle": "Cal més vocabulari",
       "needMoreWordsDescription": "Afegiu com a mínim {count} paraules amb significats en aquest espai de treball per utilitzar aquest exercici.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Cap paraula no coincideix amb els filtres. Proveu d'ajustar-los per continuar."
     },
     "fillInBlank": {

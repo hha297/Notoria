@@ -12,6 +12,7 @@ import {
   matchesMultiFilterAny,
   multiFilterKey,
 } from "@/lib/filters/multi-select";
+import { matchesPartOfSpeechFilter } from "@/lib/vocabulary/display";
 
 export function getFiltersKey(filters: FlashcardFilters, studyMode: FlashcardStudyMode) {
   return [
@@ -30,7 +31,7 @@ export function filterFlashcardWords(
   now = Date.now(),
 ) {
   return words.filter((word) => {
-    if (!matchesMultiFilter(filters.partOfSpeech, word.partOfSpeech)) {
+    if (!matchesPartOfSpeechFilter(filters.partOfSpeech.slice(0, 1), word.partOfSpeech)) {
       return false;
     }
 
@@ -38,7 +39,7 @@ export function filterFlashcardWords(
       return false;
     }
 
-    if (!matchesMultiFilterAny(filters.tag, word.tags)) {
+    if (!matchesMultiFilterAny(filters.tag.slice(0, 1), word.tags)) {
       return false;
     }
 

@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Bez kategorie",
     "groupCount": "{count, plural, one {# slovo} few {# slova} many {# slov} other {# slov}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} z {count}",
     "pageOf": "Strana {page} z {totalPages}",
     "previousPage": "Predchádzajúci strana",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Upraviť slovnú zásobu",
       "needMoreWordsTitle": "Potrebujete viac slovnej zásoby",
       "needMoreWordsDescription": "Pridajte alespoň {count} slov s významy v tomto workspace, abyste mohli použít toto cvičenia.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Žiadna slová neodpovídají filtrum. Upravte je a pokračujte."
     },
     "fillInBlank": {

@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Sem categoria",
     "groupCount": "{count, plural, one {# palavra} other {# palavras}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} de {count}",
     "pageOf": "Página {page} de {totalPages}",
     "previousPage": "Página anterior",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Editar vocabulário",
       "needMoreWordsTitle": "É preciso mais vocabulário",
       "needMoreWordsDescription": "Adicione pelo menos {count} palavras com significados neste espaço de trabalho para usar este exercício.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Nenhuma palavra corresponde aos seus filtros. Ajuste-os para continuar."
     },
     "fillInBlank": {

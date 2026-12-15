@@ -10,7 +10,7 @@ import { mx } from "@/lib/css-module";
 import { VocabularyMeaningPreview } from "@/components/vocabulary/vocabulary-meaning-preview";
 import { VocabularyRowActions } from "@/components/vocabulary/vocabulary-row-actions";
 import { VocabularyWordTags } from "@/components/vocabulary/vocabulary-word-tags";
-import { isKnownPartOfSpeech } from "@/lib/vocabulary/display";
+import { canonicalPartOfSpeech } from "@/lib/vocabulary/display";
 import type { VocabularyWordRow } from "@/lib/vocabulary/types";
 
 type VocabularyCardViewProps = {
@@ -57,10 +57,11 @@ function VocabularyCard({
   const tCommon = useTranslations("common");
   const dateLocale = useDateFnsLocale();
   const pos = word.partOfSpeech;
+  const canonicalPos = canonicalPartOfSpeech(pos);
   const posLabel = !pos
     ? t("uncategorizedPos")
-    : isKnownPartOfSpeech(pos)
-      ? tPos(pos)
+    : canonicalPos
+      ? tPos(canonicalPos)
       : pos;
   const href = `/vocabulary/${word.id}`;
   const updated = formatDistanceToNow(new Date(word.updatedAt), {

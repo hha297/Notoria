@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Walang kategorya",
     "groupCount": "{count, plural, one {# salita} other {# (na) salita}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} ng {count}",
     "pageOf": "Pahina {page} ng {totalPages}",
     "previousPage": "Nakaraang pahina",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "I-edit ang bokabularyo",
       "needMoreWordsTitle": "Kailangan pa ng bokabularyo",
       "needMoreWordsDescription": "Magdagdag ng hindi bababa sa {count} (na) salita na may kahulugan sa workspace na ito para magamit ang ehersisyong ito.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Walang salitang tumutugma sa mga filter mo. Subukang ayusin ang mga ito para magpatuloy."
     },
     "fillInBlank": {

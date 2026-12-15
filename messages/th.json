@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "ยังไม่จัดหมวด",
     "groupCount": "{count, plural, one {# คำ} other {# คำ}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} จาก {count}",
     "pageOf": "หน้า {page} จาก {totalPages}",
     "previousPage": "หน้าก่อนหน้า",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "แก้ไขคำศัพท์",
       "needMoreWordsTitle": "ต้องการคำศัพท์เพิ่ม",
       "needMoreWordsDescription": "เพิ่มอย่างน้อย {count} คำพร้อมความหมายในพื้นที่ทำงานนี้เพื่อใช้แบบฝึกหัดนี้",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "ไม่มีคำที่ตรงกับตัวกรอง ลองปรับตัวกรองเพื่อดำเนินการต่อ"
     },
     "fillInBlank": {

@@ -100,13 +100,13 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.5rem 1.25rem;
+  gap: 0.35rem 1rem;
   /* Full-bleed across main padding via shared --studio-main-pad token */
   width: auto;
   max-width: none;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.35rem;
   margin-inline: calc(-1 * var(--studio-main-pad, 1rem));
-  padding: 0.7rem var(--studio-main-pad, 1rem);
+  padding: 0.35rem var(--studio-main-pad, 1rem);
   border: 0;
   border-bottom: 1px solid transparent;
   /* Solid-enough glass with a soft POS wash from the accent rail */
@@ -183,6 +183,46 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted-foreground);
+}
+
+.vocab-group-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.05rem;
+}
+
+.vocab-dict-letter {
+  margin: 0;
+  color: var(--vocab-pos-accent);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 2.25rem;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* Dictionary follows the selected part of speech, not the vocabulary-page green. */
+.vocab-dict {
+  --page-accent: var(--vocab-pos-accent);
+  --primary: var(--vocab-pos-accent);
+  --primary-hover: color-mix(in oklab, var(--vocab-pos-accent) 78%, var(--ink));
+}
+
+:global(.vocab-lexicon).vocab-dict :global(.writing-kicker) {
+  color: var(--vocab-pos-accent);
+}
+
+:global(.vocab-lexicon).vocab-dict :global(.writing-spine-search) {
+  border-bottom-color: color-mix(
+    in oklab,
+    var(--vocab-pos-accent) 55%,
+    transparent
+  ) !important;
+}
+
+:global(.vocab-lexicon).vocab-dict :global(.writing-spine-search:focus-visible) {
+  border-bottom-color: var(--vocab-pos-accent) !important;
 }
 
 .vocab-module-list {
@@ -3455,6 +3495,13 @@
   padding-top: 0.75rem;
   border-top: 1px solid
     color-mix(in oklab, var(--vocab-pagination-accent) 16%, transparent);
+}
+
+.vocab-pagination-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.85rem;
 }
 
 .vocab-pagination-button {

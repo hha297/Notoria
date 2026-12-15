@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Necategorisit",
     "groupCount": "{count, plural, one {# cuvânt} few {# cuvinte} other {# de cuvinte}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} din {count}",
     "pageOf": "Pagina {page} din {totalPages}",
     "previousPage": "Pagina anterioară",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Editați vocabularul",
       "needMoreWordsTitle": "Este nevoie de mai mult vocabular",
       "needMoreWordsDescription": "Adăugați cel puțin {count} cuvinte cu sensuri în acest spațiu de lucru pentru a folosi acest exercițiu.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Niciun cuvânt nu corespunde filtrelor. Ajustați-le pentru a continua."
     },
     "fillInBlank": {

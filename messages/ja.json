@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "未分類",
     "groupCount": "{count, plural, one {#語} other {#語}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{count}件中{start}–{end}",
     "pageOf": "{totalPages}ページ中{page}ページ目",
     "previousPage": "前のページ",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "語彙を編集",
       "needMoreWordsTitle": "語彙がもっと必要です",
       "needMoreWordsDescription": "この演習を使うには、このワークスペースに意味付きの単語を少なくとも {count} 語追加してください。",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "フィルタに一致する単語がありません。条件を調整して続けてください。"
     },
     "fillInBlank": {

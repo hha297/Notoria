@@ -223,7 +223,18 @@ export function MatchPairsSession({ workspaceId, words }: MatchPairsSessionProps
     return (
       <div className="space-y-6">
         <VocabularyFiltersBar words={words} workspaceId={workspaceId} filters={filters} onFiltersChange={setFilters} />
-        <VocabularyEmpty variant="need-more-words" minWords={2} />
+        <VocabularyEmpty
+          variant={
+            filters.tag.length > 0 ||
+            filters.partOfSpeech.length > 0 ||
+            filters.status.length > 0 ||
+            filters.recentlyAdded
+              ? "filter-too-few"
+              : "need-more-words"
+          }
+          minWords={2}
+          matches={filteredWords.map((word) => ({ id: word.id, word: word.word }))}
+        />
       </div>
     );
   }

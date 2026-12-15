@@ -1,16 +1,58 @@
 "use client";
 
+import Link from "next/link";
 import { BookOpen, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LinkButton } from "@/components/ui/link-button";
 
-type VocabularyEmptyProps = {
-  variant: "no-words" | "no-meanings" | "no-examples" | "no-filtered" | "need-more-words";
-  minWords?: number;
+type VocabularyEmptyMatch = {
+  id: string;
+  word: string;
 };
 
-export function VocabularyEmpty({ variant, minWords = 2 }: VocabularyEmptyProps) {
+type VocabularyEmptyProps = {
+  variant:
+    | "no-words"
+    | "no-meanings"
+    | "no-examples"
+    | "no-filtered"
+    | "need-more-words"
+    | "filter-too-few";
+  minWords?: number;
+  matches?: VocabularyEmptyMatch[];
+};
+
+export function VocabularyEmpty({
+  variant,
+  minWords = 2,
+  matches = [],
+}: VocabularyEmptyProps) {
   const t = useTranslations("exercises.empty");
+
+  if (variant === "filter-too-few") {
+    return (
+      <div className="empty-state">
+        <p className="text-lg font-medium text-ink">{t("filterTooFewTitle")}</p>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          {t("filterTooFewDescription", { count: matches.length, min: minWords })}
+        </p>
+        {matches.length > 0 ? (
+          <ul className="mt-4 flex flex-col gap-1.5">
+            {matches.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={`/vocabulary/${item.id}`}
+                  className="text-primary text-sm font-medium hover:underline"
+                >
+                  {item.word}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    );
+  }
 
   if (variant === "no-filtered") {
     return (

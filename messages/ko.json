@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "미분류",
     "groupCount": "{count, plural, one {#개 단어} other {#개 단어}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{count}개 중 {start}–{end}",
     "pageOf": "{totalPages}페이지 중 {page}페이지",
     "previousPage": "이전 페이지",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "어휘 편집",
       "needMoreWordsTitle": "어휘가 더 필요합니다",
       "needMoreWordsDescription": "이 연습을 쓰려면 이 워크스페이스에 의미가 있는 단어를 최소 {count}개 추가하세요.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "필터에 맞는 단어가 없습니다. 필터를 조정한 뒤 계속하세요."
     },
     "fillInBlank": {

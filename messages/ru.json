@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Без категории",
     "groupCount": "{count, plural, one {# слово} few {# слова} many {# слов} other {# слова}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} из {count}",
     "pageOf": "Страница {page} из {totalPages}",
     "previousPage": "Предыдущая страница",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Редактировать словарь",
       "needMoreWordsTitle": "Нужно больше словаря",
       "needMoreWordsDescription": "Добавьте хотя бы {count} слов со значениями в этом рабочем пространстве, чтобы использовать это упражнение.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Нет слов по выбранным фильтрам. Измените их, чтобы продолжить."
     },
     "fillInBlank": {

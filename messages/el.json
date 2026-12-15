@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Χωρίς κατηγορία",
     "groupCount": "{count, plural, one {# λέξη} other {# λέξεις}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} από {count}",
     "pageOf": "Σελίδα {page} από {totalPages}",
     "previousPage": "Προηγούμενη σελίδα",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Επεξεργασία λεξιλογίου",
       "needMoreWordsTitle": "Χρειάζεται περισσότερο λεξιλόγιο",
       "needMoreWordsDescription": "Προσθέστε τουλάχιστον {count} λέξεις με σημασίες σε αυτόν τον χώρο εργασίας για να χρησιμοποιήσετε αυτή την άσκηση.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Καμία λέξη δεν αντιστοιχεί στα φίλτρα σας. Προσαρμόστε τα για να συνεχίσετε."
     },
     "fillInBlank": {

@@ -607,23 +607,38 @@ export function MultipleChoiceSession({
     startDeterministicSession();
   }, [isContextual, openNextSet, questions.length, startContextualSession, startDeterministicSession]);
 
+  const practiceSourceKey = filteredWords.map((word) => word.id).join("\n");
+  const sessionRequestKey = `${workspaceId}\0${studyMode}\0${difficulty}\0${isContextual ? "1" : "0"}\0${practiceSourceKey}`;
+  const [appliedSessionRequest, setAppliedSessionRequest] = useState(sessionRequestKey);
+  if (appliedSessionRequest !== sessionRequestKey) {
+    setAppliedSessionRequest(sessionRequestKey);
+    setQuestions([]);
+    setActiveIds(null);
+    setDeckSettled(false);
+  }
+
   // Deterministic modes reshuffle when the practice source changes.
   // Contextual waits for an explicit Generate click so the learner can edit
-  // additional instructions first.
+  // additional instructions first. The rebuild waits until the filtered deck
+  // has loaded; otherwise an empty build sticks and shows "no meanings".
   useEffect(() => {
-    if (isContextual) {
-      setQuestions([]);
-      setActiveIds(null);
-      setDeckSettled(true);
-      resetAttempt();
-      resetProcessing();
-      return;
-    }
-    setDeckSettled(false);
-    startDeterministicSession();
-    // intentionally omit session starters from deps
+    if (deckLoading) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (isContextual) {
+        setDeckSettled(true);
+        resetAttempt();
+        resetProcessing();
+        return;
+      }
+      startDeterministicSession();
+    });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- avoid infinite reshuffle
-  }, [workspaceId, studyMode, filters, isContextual, difficulty]);
+  }, [workspaceId, studyMode, filters, isContextual, difficulty, deckLoading, practiceSourceKey]);
 
   const handleStudyModeChange = (mode: string) => {
     if (
@@ -737,7 +752,18 @@ export function MultipleChoiceSession({
     return (
       <div className="space-y-6">
         {filtersBar}
-        <VocabularyEmpty variant="need-more-words" minWords={2} />
+        <VocabularyEmpty
+          variant={
+            filters.tag.length > 0 ||
+            filters.partOfSpeech.length > 0 ||
+            filters.status.length > 0 ||
+            filters.recentlyAdded
+              ? "filter-too-few"
+              : "need-more-words"
+          }
+          minWords={2}
+          matches={filteredWords.map((word) => ({ id: word.id, word: word.word }))}
+        />
       </div>
     );
   }

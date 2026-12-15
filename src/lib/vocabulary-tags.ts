@@ -147,7 +147,7 @@ export function listTagOptions(customNames: string[]): VocabularyTagOption[] {
  */
 export function canonicalizeTagId(raw: string): string | null {
   if (typeof raw !== "string") return null;
-  const trimmed = raw.trim();
+  const trimmed = raw.normalize("NFC").trim().replace(/\s+/g, " ");
   if (!trimmed) return null;
 
   if (isCustomTagKey(trimmed)) {
@@ -155,8 +155,9 @@ export function canonicalizeTagId(raw: string): string | null {
     return isValidCustomTagName(name) ? customTagKey(name) : null;
   }
 
-  if (DIFFICULTY_IDS.has(trimmed) || LEARNING_STATUS_IDS.has(trimmed)) {
-    return trimmed;
+  const lower = trimmed.toLowerCase();
+  if (DIFFICULTY_IDS.has(lower) || LEARNING_STATUS_IDS.has(lower)) {
+    return lower;
   }
 
   const topic = canonicalizeTopicId(trimmed);
@@ -168,11 +169,15 @@ export function canonicalizeTagId(raw: string): string | null {
   return null;
 }
 
+function foldTagText(raw: string): string {
+  return raw.normalize("NFC").trim().replace(/\s+/g, " ");
+}
+
 function customTagNameForFilter(raw: string): string | null {
-  const trimmed = raw.trim();
+  const trimmed = foldTagText(raw);
   if (!trimmed) return null;
   if (isCustomTagKey(trimmed)) {
-    const name = getCustomTagName(trimmed).trim();
+    const name = foldTagText(getCustomTagName(trimmed));
     return isValidCustomTagName(name) ? name.toLowerCase() : null;
   }
   // Bare custom names that are not builtin taxonomy ids.

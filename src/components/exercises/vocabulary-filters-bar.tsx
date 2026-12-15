@@ -176,8 +176,11 @@ export function VocabularyFiltersBar({
         <MultiFilterSelect
           label={tVocab("filterPartOfSpeech")}
           emptyLabel={tVocab("filterAll")}
-          values={filters.partOfSpeech}
-          onChange={(partOfSpeech) => onFiltersChange({ ...filters, partOfSpeech })}
+          selectionMode="single"
+          values={filters.partOfSpeech.slice(0, 1)}
+          onChange={(partOfSpeech) =>
+            onFiltersChange({ ...filters, partOfSpeech: partOfSpeech.slice(0, 1) })
+          }
           triggerClassName="h-10 sm:h-8"
           options={PARTS_OF_SPEECH.map((pos) => ({
             value: pos,
@@ -188,8 +191,9 @@ export function VocabularyFiltersBar({
         <MultiFilterSelect
           label={tVocab("columns.tags")}
           emptyLabel={tVocab("filterAll")}
-          values={filters.tag}
-          onChange={(tag) => onFiltersChange({ ...filters, tag })}
+          selectionMode="single"
+          values={filters.tag.slice(0, 1)}
+          onChange={(tag) => onFiltersChange({ ...filters, tag: tag.slice(0, 1) })}
           triggerClassName="h-10 sm:h-8"
           contentClassName="max-h-[min(24rem,70vh)] min-w-56"
           groups={tagGroups}
@@ -197,10 +201,11 @@ export function VocabularyFiltersBar({
           searchPlaceholder={tSearch("placeholder")}
         />
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             {tFlash("practiceSort.label")}
           </p>
+          <div className="min-w-0">
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
@@ -238,6 +243,7 @@ export function VocabularyFiltersBar({
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+          </div>
         </div>
       </div>
     </div>

@@ -537,6 +537,10 @@
     },
     "uncategorizedPos": "Nekategorizuota",
     "groupCount": "{count, plural, one {# žodis} other {# žodžių}}",
+    "seeAll": "See all",
+    "dictionaryBack": "Back to vocabulary",
+    "dictionaryEmpty": "No words in this part of speech yet.",
+    "dictionaryCount": "{count, plural, one {# entry} other {# entries}}",
     "groupPageRange": "{start}–{end} iš {count}",
     "pageOf": "{page} puslapis iš {totalPages}",
     "previousPage": "Ankstesnis puslapis",
@@ -1041,6 +1045,8 @@
       "editVocabulary": "Redaguoti žodyną",
       "needMoreWordsTitle": "Reikia daugiau žodyno",
       "needMoreWordsDescription": "Pridėkite bent {count} žodžius su reikšmėmis šioje darbo erdvyje, kad galėtumėte naudoti šį pratimą.",
+      "filterTooFewTitle": "Not enough words for this filter",
+      "filterTooFewDescription": "This filter matches {count, plural, one {# word} other {# words}}. Practice needs at least {min}.",
       "noFiltered": "Nėra žodžių, atitinkančių jūsų filtrus. Pabandykite juos pakoreguoti, kad galėtumėte tęsti."
     },
     "fillInBlank": {

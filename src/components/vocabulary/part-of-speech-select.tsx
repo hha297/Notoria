@@ -11,6 +11,7 @@ import {
 import styles from "@/components/style/vocabulary/composer.module.css";
 import { mx } from "@/lib/css-module";
 import { PARTS_OF_SPEECH } from "@/lib/vocabulary-tags";
+import { canonicalPartOfSpeech } from "@/lib/vocabulary/display";
 import { cn } from "@/lib/utils";
 
 export type PartOfSpeechValue = (typeof PARTS_OF_SPEECH)[number];
@@ -25,12 +26,6 @@ type PartOfSpeechSelectProps = {
   id?: string;
 };
 
-function isKnownPos(value: string | null | undefined): value is PartOfSpeechValue {
-  return Boolean(
-    value && PARTS_OF_SPEECH.includes(value as PartOfSpeechValue),
-  );
-}
-
 export function PartOfSpeechSelect({
   value,
   onChange,
@@ -42,7 +37,7 @@ export function PartOfSpeechSelect({
 }: PartOfSpeechSelectProps) {
   const tPos = useTranslations("tags.pos");
   const t = useTranslations("vocabulary");
-  const known = isKnownPos(value) ? value : null;
+  const known = canonicalPartOfSpeech(value);
   const label = known ? tPos(known) : null;
   const resolvedPlaceholder = placeholder ?? t("partOfSpeechPlaceholder");
 
