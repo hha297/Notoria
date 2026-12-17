@@ -92,6 +92,7 @@ export type VocabularyFormInitialData = {
   }>;
   examples: Array<{
     id: string;
+    meaningId?: string | null;
     sentence: string;
     meaning?: string | null;
     notes?: string | null;

@@ -1,14 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   DndContext,
+  DragOverlay,
   closestCenter,
+  closestCorners,
   KeyboardSensor,
   PointerSensor,
+  pointerWithin,
+  useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+  type Modifier,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -17,7 +26,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { CSS, getEventCoordinates } from "@dnd-kit/utilities";
 import { GripVertical, Plus, Star, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -35,6 +44,7 @@ import {
   MAX_PRIMARY_MEANINGS,
 } from "@/lib/vocabulary/primary-meanings";
 import {
+  ExampleDragOverlay,
   SortableExamples,
   type ExampleItem,
 } from "@/components/vocabulary/sortable-examples";
@@ -48,10 +58,81 @@ import {
 } from "@/lib/vocabulary/meaning-ready";
 import type { MeaningUsageId } from "@/lib/vocabulary/meaning-usage";
 import {
+  assignExampleMeaning,
+  moveExampleToTarget,
   replaceExamplesForMeaning,
   unassignExamplesForMeaning,
 } from "@/lib/vocabulary/replace-examples-for-meaning";
 import { cn } from "@/lib/utils";
+
+const MEANING_DROP_PREFIX = "meaning-drop:";
+const UNASSIGNED_DROP_ID = "examples-drop:unassigned";
+
+const snapGripToCursor: Modifier = ({
+  activatorEvent,
+  draggingNodeRect,
+  overlayNodeRect,
+  transform,
+}) => {
+  if (!draggingNodeRect || !activatorEvent) return transform;
+
+  const activatorCoordinates = getEventCoordinates(activatorEvent);
+  if (!activatorCoordinates) return transform;
+
+  const offsetX = activatorCoordinates.x - draggingNodeRect.left;
+  const offsetY = activatorCoordinates.y - draggingNodeRect.top;
+  const overlayHeight = overlayNodeRect?.height ?? 42;
+
+  return {
+    ...transform,
+    x: transform.x + offsetX - 20,
+    y: transform.y + offsetY - overlayHeight / 2,
+  };
+};
+
+type ActiveDrag =
+  | { type: "meaning"; id: string }
+  | { type: "example"; id: string; meaningId: string | null };
+
+function normalizeMeaningId(meaningId: string | null | undefined) {
+  return meaningId && meaningId.trim() ? meaningId.trim() : null;
+}
+
+function resolveExampleDropTarget(over: DragEndEvent["over"]) {
+  if (!over) return null;
+  const overId = String(over.id);
+  const overData = over.data.current as
+    | { type?: string; meaningId?: string | null }
+    | undefined;
+
+  if (overData?.type === "example") {
+    const targetMeaningId = normalizeMeaningId(overData.meaningId);
+    return {
+      meaningId: targetMeaningId,
+      overExampleId: overId,
+      targetKey: targetMeaningId ?? "unassigned",
+    };
+  }
+
+  if (overId.startsWith(MEANING_DROP_PREFIX)) {
+    const targetMeaningId = overId.slice(MEANING_DROP_PREFIX.length);
+    return {
+      meaningId: targetMeaningId,
+      overExampleId: null,
+      targetKey: targetMeaningId,
+    };
+  }
+
+  if (overId === UNASSIGNED_DROP_ID) {
+    return {
+      meaningId: null,
+      overExampleId: null,
+      targetKey: "unassigned",
+    };
+  }
+
+  return null;
+}
 
 /** Silent background meaning check — only after the learner pauses. */
 const MEANING_DEBOUNCE_MS = 4_000;
@@ -101,6 +182,7 @@ function MeaningRowShell({
   inputRef,
   aiFooter,
   examplesFooter,
+  isDropTarget = false,
 }: {
   item: MeaningItem;
   index: number;
@@ -118,9 +200,13 @@ function MeaningRowShell({
   inputRef?: (node: HTMLInputElement | null) => void;
   aiFooter?: ReactNode;
   examplesFooter?: ReactNode;
+  isDropTarget?: boolean;
 }) {
   return (
-    <div className={mx(composerStyles, "vocab-composer-sortable-row")}>
+    <div
+      data-example-drop-target={isDropTarget ? "true" : undefined}
+      className={mx(composerStyles, "vocab-composer-sortable-row")}
+    >
       <div
         className={mx(
           composerStyles,
@@ -231,6 +317,8 @@ function SortableMeaningRow({
   inputRef,
   aiFooter,
   examplesFooter,
+  isExampleDragActive,
+  isDropTarget,
 }: {
   item: MeaningItem;
   index: number;
@@ -247,19 +335,34 @@ function SortableMeaningRow({
   inputRef?: (node: HTMLInputElement | null) => void;
   aiFooter?: ReactNode;
   examplesFooter?: ReactNode;
+  isExampleDragActive: boolean;
+  isDropTarget: boolean;
 }) {
   const {
     attributes,
     listeners,
-    setNodeRef,
+    setNodeRef: setSortableNodeRef,
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({
+    id: item.id,
+    data: { type: "meaning" },
+  });
+  const { setNodeRef: setDropNodeRef } = useDroppable({
+    id: `${MEANING_DROP_PREFIX}${item.id}`,
+    data: { type: "meaning-drop", meaningId: item.id },
+    disabled: !isExampleDragActive,
+  });
+
+  function setRowRef(node: HTMLDivElement | null) {
+    setSortableNodeRef(node);
+    setDropNodeRef(node);
+  }
 
   return (
     <div
-      ref={setNodeRef}
+      ref={setRowRef}
       style={{
         // Dynamic AI content can change a row's measured height mid-drag. A
         // translate-only transform keeps dnd-kit's temporary scale correction
@@ -285,6 +388,7 @@ function SortableMeaningRow({
         inputRef={inputRef}
         aiFooter={aiFooter}
         examplesFooter={examplesFooter}
+        isDropTarget={isDropTarget}
         dragHandle={
           <button
             type="button"
@@ -314,8 +418,12 @@ export function SortableMeanings({
   const mounted = useMounted();
   const t = useTranslations("vocabulary");
   const { requestFocus, bindRef } = useFocusNewItem<HTMLInputElement>();
+  const [activeDrag, setActiveDrag] = useState<ActiveDrag | null>(null);
+  const [dropTargetKey, setDropTargetKey] = useState<string | null>(null);
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 5 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -655,12 +763,115 @@ export function SortableMeanings({
     );
   }
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
+  const collisionDetection: CollisionDetection = (args) => {
+    const activeType = (args.active.data.current as { type?: string } | undefined)
+      ?.type;
+    const meaningIds = new Set(meanings.map((item) => item.id));
 
+    if (activeType === "meaning") {
+      const meaningContainers = args.droppableContainers.filter((container) =>
+        meaningIds.has(String(container.id)),
+      );
+      return closestCenter({
+        ...args,
+        droppableContainers: meaningContainers,
+      });
+    }
+
+    if (activeType === "example") {
+      const exampleAndZoneContainers = args.droppableContainers.filter(
+        (container) => !meaningIds.has(String(container.id)),
+      );
+      if (!args.pointerCoordinates) {
+        return closestCorners({
+          ...args,
+          droppableContainers: exampleAndZoneContainers,
+        });
+      }
+      const pointerHits = pointerWithin({
+        ...args,
+        droppableContainers: exampleAndZoneContainers,
+      });
+      if (pointerHits.length === 0) return [];
+      const exampleIds = new Set(examples.map((item) => item.id));
+      const exampleHits = pointerHits.filter((hit) =>
+        exampleIds.has(String(hit.id)),
+      );
+      return exampleHits.length > 0 ? exampleHits : pointerHits;
+    }
+
+    return closestCenter(args);
+  };
+
+  function handleDragStart(event: DragStartEvent) {
+    const data = event.active.data.current as
+      | { type?: string; meaningId?: string | null }
+      | undefined;
+    if (data?.type === "example") {
+      setActiveDrag({
+        type: "example",
+        id: String(event.active.id),
+        meaningId: normalizeMeaningId(data.meaningId),
+      });
+    } else {
+      setActiveDrag({
+        type: "meaning",
+        id: String(event.active.id),
+      });
+    }
+    setDropTargetKey(null);
+  }
+
+  function handleDragOver(event: DragOverEvent) {
+    if (activeDrag?.type !== "example") {
+      if (dropTargetKey !== null) setDropTargetKey(null);
+      return;
+    }
+
+    const target = resolveExampleDropTarget(event.over);
+    if (!target || target.meaningId === activeDrag.meaningId) {
+      if (dropTargetKey !== null) setDropTargetKey(null);
+      return;
+    }
+
+    if (dropTargetKey !== target.targetKey) {
+      setDropTargetKey(target.targetKey);
+    }
+  }
+
+  function handleDragCancel() {
+    setActiveDrag(null);
+    setDropTargetKey(null);
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const currentDrag = activeDrag;
+    setActiveDrag(null);
+    setDropTargetKey(null);
+
+    const { active, over } = event;
+    if (!over) return;
+
+    const activeData = active.data.current as { type?: string } | undefined;
+    if (activeData?.type === "example" || currentDrag?.type === "example") {
+      if (!onExamplesChange) return;
+      const target = resolveExampleDropTarget(over);
+      if (!target) return;
+      onExamplesChange(
+        moveExampleToTarget(
+          examples,
+          String(active.id),
+          target.meaningId,
+          target.overExampleId,
+        ),
+      );
+      return;
+    }
+
+    if (active.id === over.id) return;
     const oldIndex = meanings.findIndex((item) => item.id === active.id);
     const newIndex = meanings.findIndex((item) => item.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
     const reordered = arrayMove(meanings, oldIndex, newIndex).map(
       (item, index) => ({
         ...item,
@@ -732,14 +943,33 @@ export function SortableMeanings({
     }
   }
 
+  const meaningOptions = meanings.map((item) => ({
+    id: item.id,
+    meaning: item.meaning,
+    isPrimary: item.isPrimary,
+  }));
+
+  function handleAssignExampleMeaning(
+    exampleId: string,
+    targetMeaningId: string | null,
+  ) {
+    if (!onExamplesChange) return;
+    onExamplesChange(
+      assignExampleMeaning(examples, exampleId, targetMeaningId),
+    );
+  }
+
   function examplesFooterFor(meaningId: string) {
     if (!onExamplesChange) return null;
     const group = examples.filter((example) => example.meaningId === meaningId);
     return (
       <SortableExamples
         compact
+        sharedDnd
         allowEmpty
         meaningId={meaningId}
+        meaningOptions={meaningOptions}
+        onAssignMeaning={handleAssignExampleMeaning}
         dndId={`vocabulary-examples-${meaningId}`}
         title={t("examples")}
         emptyLabel={t("noExamplesForMeaning")}
@@ -756,6 +986,17 @@ export function SortableMeanings({
   const unassignedExamples = examples.filter(
     (example) => example.meaningId == null || example.meaningId === "",
   );
+  const isExampleDragActive = activeDrag?.type === "example";
+  const activeDraggedExample =
+    activeDrag?.type === "example"
+      ? (examples.find((item) => item.id === activeDrag.id) ?? null)
+      : null;
+
+  const { setNodeRef: setUnassignedDropRef } = useDroppable({
+    id: UNASSIGNED_DROP_ID,
+    data: { type: "unassigned-drop" },
+    disabled: !isExampleDragActive || unassignedExamples.length === 0,
+  });
 
   const list = (
     <div className="space-y-3">
@@ -778,6 +1019,8 @@ export function SortableMeanings({
             inputRef={bindRef(item.id)}
             aiFooter={meaningAiFooter(item)}
             examplesFooter={examplesFooterFor(item.id)}
+            isExampleDragActive={isExampleDragActive}
+            isDropTarget={dropTargetKey === item.id}
           />
         ) : (
           <MeaningRowShell
@@ -810,6 +1053,41 @@ export function SortableMeanings({
     </div>
   );
 
+  const unassignedSection =
+    onExamplesChange && unassignedExamples.length > 0 ? (
+      <div
+        ref={mounted ? setUnassignedDropRef : undefined}
+        data-example-drop-target={
+          dropTargetKey === "unassigned" ? "true" : undefined
+        }
+        className={cn(
+          mx(composerStyles, "vocab-unassigned-board"),
+          "mt-5 rounded-xl border border-dashed border-hairline-cloud/90 p-3.5 sm:p-4",
+        )}
+      >
+        <p className="mb-1 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+          {t("unassignedExamples")}
+        </p>
+        <p className="mb-3 text-sm text-muted-foreground">
+          {t("unassignedExamplesHint")}
+        </p>
+        <SortableExamples
+          compact
+          sharedDnd
+          hideTitle
+          allowEmpty
+          meaningId={null}
+          meaningOptions={meaningOptions}
+          onAssignMeaning={handleAssignExampleMeaning}
+          dndId="vocabulary-examples-unassigned"
+          examples={unassignedExamples}
+          onChange={(next) =>
+            onExamplesChange(replaceExamplesForMeaning(examples, null, next))
+          }
+        />
+      </div>
+    ) : null;
+
   return (
     <div className={mx(composerStyles, "vocab-composer-block")}>
       <div className={mx(composerStyles, "vocab-composer-section-head")}>
@@ -840,8 +1118,11 @@ export function SortableMeanings({
         <DndContext
           id="vocabulary-meanings"
           sensors={sensors}
-          collisionDetection={closestCenter}
+          collisionDetection={collisionDetection}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
         >
           <SortableContext
             items={meanings.map((item) => item.id)}
@@ -849,34 +1130,29 @@ export function SortableMeanings({
           >
             {list}
           </SortableContext>
+          {unassignedSection}
+          {createPortal(
+            <DragOverlay
+              zIndex={100}
+              dropAnimation={null}
+              modifiers={[snapGripToCursor]}
+            >
+              {activeDraggedExample ? (
+                <ExampleDragOverlay
+                  item={activeDraggedExample}
+                  placeholder={t("examplePlaceholder")}
+                />
+              ) : null}
+            </DragOverlay>,
+            document.body,
+          )}
         </DndContext>
       ) : (
-        list
+        <>
+          {list}
+          {unassignedSection}
+        </>
       )}
-
-      {onExamplesChange && unassignedExamples.length > 0 ? (
-        <div className="mt-5 rounded-xl border border-dashed border-hairline-cloud/90 p-3.5 sm:p-4">
-          <p className="mb-1 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-            {t("unassignedExamples")}
-          </p>
-          <p className="mb-3 text-sm text-muted-foreground">
-            {t("unassignedExamplesHint")}
-          </p>
-          <SortableExamples
-            compact
-            hideTitle
-            allowEmpty
-            meaningId={null}
-            dndId="vocabulary-examples-unassigned"
-            examples={unassignedExamples}
-            onChange={(next) =>
-              onExamplesChange(
-                replaceExamplesForMeaning(examples, null, next),
-              )
-            }
-          />
-        </div>
-      ) : null}
     </div>
   );
 }
