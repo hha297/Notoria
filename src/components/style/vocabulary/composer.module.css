@@ -939,6 +939,22 @@
   width: 100%;
   flex-direction: column;
   gap: 0.75rem;
+  border-radius: 0.85rem;
+  transition:
+    background-color 0.15s ease,
+    outline-color 0.15s ease;
+}
+
+.vocab-composer-sortable-row[data-example-drop-target="true"],
+.vocab-unassigned-board[data-example-drop-target="true"] {
+  outline: 2px dashed
+    color-mix(in oklab, var(--composer-accent, var(--success)) 70%, transparent);
+  outline-offset: 2px;
+  background: color-mix(
+    in oklab,
+    var(--composer-accent, var(--success)) 8%,
+    transparent
+  );
 }
 
 .vocab-composer-item:focus-within {
@@ -1017,7 +1033,8 @@
 }
 
 .vocab-meaning-toolbar-meta,
-.vocab-example-toolbar-meta {
+.vocab-example-toolbar-meta,
+.vocab-example-toolbar-actions {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -1081,6 +1098,7 @@
     min-width: 0;
   }
 
+  .vocab-example-toolbar > .vocab-example-toolbar-actions,
   .vocab-example-toolbar > .vocab-composer-icon-btn-danger {
     margin-left: auto;
   }

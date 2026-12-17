@@ -19,13 +19,30 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, GripVertical, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowRightLeft,
+  Check,
+  ChevronDown,
+  GripVertical,
+  Plus,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   CapitalizedInput,
   CapitalizedTextarea,
 } from "@/components/form/capitalized-text";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { composerStyles } from "@/components/vocabulary/vocabulary-composer";
 import { useFocusNewItem } from "@/hooks/use-focus-new-item";
@@ -47,11 +64,22 @@ type ExamplePatch = Partial<
   Pick<ExampleItem, "sentence" | "meaning" | "notes" | "meaningId">
 >;
 
+export type ExampleMeaningOption = {
+  id: string;
+  meaning: string;
+  isPrimary?: boolean;
+};
+
 type SortableExamplesProps = {
   examples: ExampleItem[];
   onChange: (examples: ExampleItem[]) => void;
   /** Stamp new examples with this sense id (null = unassigned). */
   meaningId?: string | null;
+  /** Available meanings to assign/move an example to. */
+  meaningOptions?: ExampleMeaningOption[];
+  onAssignMeaning?: (exampleId: string, meaningId: string | null) => void;
+  /** When true, examples participate in a parent DndContext instead of creating their own. */
+  sharedDnd?: boolean;
   /** Allow zero examples (nested under a meaning). */
   allowEmpty?: boolean;
   /** Compact nested layout without the large section chrome. */
@@ -76,6 +104,8 @@ function ExampleRowShell({
   detailsOpen,
   onToggleDetails,
   inputRef,
+  meaningOptions,
+  onAssignMeaning,
 }: {
   item: ExampleItem;
   index: number;
@@ -89,10 +119,17 @@ function ExampleRowShell({
   detailsOpen: boolean;
   onToggleDetails: () => void;
   inputRef?: (node: HTMLInputElement | null) => void;
+  meaningOptions?: ExampleMeaningOption[];
+  onAssignMeaning?: (exampleId: string, meaningId: string | null) => void;
 }) {
   const t = useTranslations("vocabulary");
   const hasDetails = Boolean(item.meaning.trim() || item.notes.trim());
   const preview = item.sentence.trim() || placeholder;
+  const currentMeaningId = item.meaningId?.trim() ? item.meaningId.trim() : null;
+  const isUnassigned = currentMeaningId === null;
+  const canAssign = Boolean(
+    onAssignMeaning && meaningOptions && meaningOptions.length > 0,
+  );
 
   return (
     <div className={mx(composerStyles, "vocab-composer-item")}>
@@ -156,20 +193,95 @@ function ExampleRowShell({
             </span>
           </button>
         )}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => onRemove(item.id)}
-          disabled={!canRemove}
-          aria-label={t("removeExample")}
-          className={mx(
-            composerStyles,
-            "vocab-composer-icon-btn vocab-composer-icon-btn-danger shrink-0",
-          )}
-        >
-          <Trash2 className="size-4" />
-        </Button>
+        <div className={mx(composerStyles, "vocab-example-toolbar-actions")}>
+          {canAssign ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                type="button"
+                aria-label={t("assignExampleMeaning")}
+                title={t("assignExampleMeaning")}
+                className={cn(
+                  mx(composerStyles, "vocab-composer-icon-btn"),
+                  "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md",
+                )}
+              >
+                <ArrowRightLeft className="size-4" aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                sideOffset={6}
+                className="w-auto min-w-56 max-w-[min(22rem,calc(100dvw-1.5rem))]"
+              >
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>
+                    {t("assignExampleMeaning")}
+                  </DropdownMenuLabel>
+                  {meaningOptions!.map((option, optionIndex) => {
+                    const isCurrent = currentMeaningId === option.id;
+                    const label =
+                      option.meaning.trim() || t("meaningPlaceholder");
+                    return (
+                      <DropdownMenuItem
+                        key={option.id}
+                        disabled={isCurrent}
+                        onClick={() => onAssignMeaning!(item.id, option.id)}
+                        className="gap-2"
+                      >
+                        <span
+                          className={mx(
+                            composerStyles,
+                            "vocab-composer-index shrink-0",
+                          )}
+                          aria-hidden
+                        >
+                          {optionIndex + 1}
+                        </span>
+                        {option.isPrimary ? (
+                          <Star
+                            className="size-3.5 shrink-0 fill-current text-amber-500"
+                            aria-hidden
+                          />
+                        ) : null}
+                        <span className="min-w-0 flex-1 truncate">{label}</span>
+                        {isCurrent ? (
+                          <Check
+                            className="ml-auto size-4 shrink-0"
+                            aria-hidden
+                          />
+                        ) : null}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuGroup>
+                {!isUnassigned ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => onAssignMeaning!(item.id, null)}
+                      className="text-muted-foreground"
+                    >
+                      {t("unassignedExamples")}
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => onRemove(item.id)}
+            disabled={!canRemove}
+            aria-label={t("removeExample")}
+            className={mx(
+              composerStyles,
+              "vocab-composer-icon-btn vocab-composer-icon-btn-danger shrink-0",
+            )}
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        </div>
       </div>
 
       {expanded ? (
@@ -259,6 +371,29 @@ function ExampleRowShell({
   );
 }
 
+export function ExampleDragOverlay({
+  item,
+  placeholder,
+}: {
+  item: ExampleItem;
+  placeholder: string;
+}) {
+  const preview = item.sentence.trim() || placeholder;
+  return (
+    <div className="flex max-w-sm cursor-grabbing items-center gap-2.5 rounded-xl border border-page-accent-border bg-card px-3.5 py-2.5 shadow-lg">
+      <GripVertical className="size-4 shrink-0 text-muted-foreground" />
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate text-sm text-ink",
+          !item.sentence.trim() && "text-muted-foreground",
+        )}
+      >
+        {preview}
+      </span>
+    </div>
+  );
+}
+
 function SortableExampleRow({
   item,
   index,
@@ -271,6 +406,9 @@ function SortableExampleRow({
   detailsOpen,
   onToggleDetails,
   inputRef,
+  meaningOptions,
+  onAssignMeaning,
+  sharedDnd,
 }: {
   item: ExampleItem;
   index: number;
@@ -283,7 +421,13 @@ function SortableExampleRow({
   detailsOpen: boolean;
   onToggleDetails: () => void;
   inputRef?: (node: HTMLInputElement | null) => void;
+  meaningOptions?: ExampleMeaningOption[];
+  onAssignMeaning?: (exampleId: string, meaningId: string | null) => void;
+  sharedDnd: boolean;
 }) {
+  const normalizedMeaningId = item.meaningId?.trim()
+    ? item.meaningId.trim()
+    : null;
   const {
     attributes,
     listeners,
@@ -291,16 +435,27 @@ function SortableExampleRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({
+    id: item.id,
+    data: { type: "example", meaningId: normalizedMeaningId },
+  });
 
   return (
     <div
       ref={setNodeRef}
-      style={{
-        transform: CSS.Translate.toString(transform),
-        transition,
-      }}
-      className={cn("min-w-0", isDragging && "relative z-20 opacity-80 shadow-md")}
+      style={
+        sharedDnd && isDragging
+          ? undefined
+          : {
+              transform: CSS.Translate.toString(transform),
+              transition,
+            }
+      }
+      className={cn(
+        "min-w-0",
+        isDragging &&
+          (sharedDnd ? "opacity-35" : "relative z-20 opacity-80 shadow-md"),
+      )}
     >
       <ExampleRowShell
         item={item}
@@ -314,6 +469,8 @@ function SortableExampleRow({
         detailsOpen={detailsOpen}
         onToggleDetails={onToggleDetails}
         inputRef={inputRef}
+        meaningOptions={meaningOptions}
+        onAssignMeaning={onAssignMeaning}
         dragHandle={
           <button
             type="button"
@@ -337,6 +494,9 @@ export function SortableExamples({
   examples,
   onChange,
   meaningId = null,
+  meaningOptions,
+  onAssignMeaning,
+  sharedDnd = false,
   allowEmpty = false,
   compact = false,
   hideTitle = false,
@@ -460,6 +620,9 @@ export function SortableExamples({
             detailsOpen={detailsOpen}
             onToggleDetails={() => toggleDetails(item.id)}
             inputRef={bindRef(item.id)}
+            meaningOptions={meaningOptions}
+            onAssignMeaning={onAssignMeaning}
+            sharedDnd={sharedDnd}
           />
         ) : (
           <ExampleRowShell
@@ -475,6 +638,8 @@ export function SortableExamples({
             detailsOpen={detailsOpen}
             onToggleDetails={() => toggleDetails(item.id)}
             inputRef={bindRef(item.id)}
+            meaningOptions={meaningOptions}
+            onAssignMeaning={onAssignMeaning}
             dragHandle={
               <span
                 className={mx(
@@ -511,20 +676,28 @@ export function SortableExamples({
     </Button>
   );
 
-  const examplesList = mounted ? (
-    <DndContext
-      id={dndId}
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
+  const sortableList = (
+    <SortableContext
+      items={examples.map((item) => item.id)}
+      strategy={verticalListSortingStrategy}
     >
-      <SortableContext
-        items={examples.map((item) => item.id)}
-        strategy={verticalListSortingStrategy}
+      {list}
+    </SortableContext>
+  );
+
+  const examplesList = mounted ? (
+    sharedDnd ? (
+      sortableList
+    ) : (
+      <DndContext
+        id={dndId}
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
       >
-        {list}
-      </SortableContext>
-    </DndContext>
+        {sortableList}
+      </DndContext>
+    )
   ) : (
     list
   );
