@@ -1139,6 +1139,8 @@
       "reviewLabel": "Վերանայման",
       "answeredProgress": "{answered} / {total} պատասխանված",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Ստուգել պատասխան",
       "nextQuestion": "Հաջորդը",
       "viewResults": "Դիտել արդյունքները",

@@ -6,13 +6,17 @@ import { useExerciseReviewState } from "@/components/exercises/exercise-set-revi
 import {
   filterQuestionIdsForReview,
   originalQuestionNumbers,
+  paginateReviewIds,
+  reviewCounts,
 } from "@/lib/exercises/set-review";
 import type { SetQuestionResult } from "@/lib/exercises/set-attempt";
 import {
+  scrollToExerciseAnchor,
   scrollToExerciseQuestion,
   scrollToNewExerciseSet,
 } from "@/lib/exercises/scroll-set";
 import { isNonEmptyAnswer } from "@/lib/exercises/set-attempt";
+import { endlessBatchProgress } from "@/lib/exercises/endless-run";
 
 type UseExerciseSetUiOptions = {
   questionIds: readonly string[];
@@ -44,6 +48,10 @@ export function useExerciseSetUi({
 }: UseExerciseSetUiOptions) {
   const { displayMode, setDisplayMode } = useExerciseDisplayMode();
   const [cursor, setCursor] = useState(0);
+  /** Index of the first question of every batch in an endless one-by-one run. */
+  const [batchStarts, setBatchStarts] = useState<number[]>([0]);
+  /** Zero-based page of the results list (only used after submit). */
+  const [reviewPage, setReviewPage] = useState(0);
   const review = useExerciseReviewState();
   const submitted = attemptPhase === "submitted";
 
@@ -73,6 +81,8 @@ export function useExerciseSetUi({
 
   const resetPresentation = useCallback(() => {
     setCursor(0);
+    setBatchStarts([0]);
+    setReviewPage(0);
     resetReview();
   }, [resetReview]);
 
@@ -110,6 +120,43 @@ export function useExerciseSetUi({
     }
   }, [cursor, isLastQuestion, questionDomId, questionIds]);
 
+  /**
+   * Move into a freshly appended batch (endless one-by-one). Call in the same
+   * handler that appends the questions so both updates render together.
+   */
+  const advanceIntoNewBatch = useCallback(
+    (startIndex: number, firstId: string | undefined) => {
+      setBatchStarts((current) => [...current, startIndex]);
+      setCursor(startIndex);
+      if (firstId) {
+        requestAnimationFrame(() => {
+          scrollToExerciseQuestion(questionDomId(firstId));
+        });
+      }
+    },
+    [questionDomId],
+  );
+
+  const batchProgress = useMemo(
+    () => endlessBatchProgress(batchStarts, cursor, questionIds.length),
+    [batchStarts, cursor, questionIds.length],
+  );
+
+  const reviewAnchorId = `${setAnchorId}-review`;
+
+  const filteredReviewIds = useMemo(
+    () => filterQuestionIdsForReview(questionIds, results, filter),
+    [filter, questionIds, results],
+  );
+  const reviewPagination = useMemo(
+    () => paginateReviewIds(filteredReviewIds, reviewPage),
+    [filteredReviewIds, reviewPage],
+  );
+  const reviewStats = useMemo(
+    () => reviewCounts(questionIds, results),
+    [questionIds, results],
+  );
+
   const visibleQuestionIds = useMemo(() => {
     if (!submitted) {
       if (displayMode === "one_by_one") {
@@ -117,15 +164,55 @@ export function useExerciseSetUi({
       }
       return [...questionIds];
     }
-    return filterQuestionIdsForReview(questionIds, results, filter);
+    return reviewPagination.ids;
   }, [
     currentQuestionId,
     displayMode,
-    filter,
     questionIds,
-    results,
+    reviewPagination.ids,
     submitted,
   ]);
+
+  const setReviewFilter = useCallback(
+    (next: typeof filter) => {
+      setFilter(next);
+      setReviewPage(0);
+    },
+    [setFilter],
+  );
+
+  const goToReviewPage = useCallback(
+    (page: number) => {
+      setReviewPage(Math.max(0, page));
+      requestAnimationFrame(() => {
+        scrollToExerciseAnchor(reviewAnchorId, { block: "start" });
+      });
+    },
+    [reviewAnchorId],
+  );
+
+  /** Focus a question in the wrong/unanswered list, switching page if needed. */
+  const setFocusedReviewId = useCallback(
+    (id: string | null) => {
+      setFocusedId(id);
+      if (!id) return;
+      const needs = filterQuestionIdsForReview(
+        questionIds,
+        results,
+        "needs_review",
+      );
+      const index = needs.indexOf(id);
+      if (index >= 0) {
+        setReviewPage(paginateReviewIds(needs, 0).pageOf(index));
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            scrollToExerciseQuestion(questionDomId(id));
+          });
+        });
+      }
+    },
+    [questionDomId, questionIds, results, setFocusedId],
+  );
 
   const jumpToUnanswered = useCallback(
     (unansweredIds: readonly string[]) => {
@@ -148,10 +235,9 @@ export function useExerciseSetUi({
     );
     const first = needs[0];
     if (!first) return;
-    setFilter("needs_review");
-    setFocusedId(first);
-    scrollToExerciseQuestion(questionDomId(first));
-  }, [questionDomId, questionIds, results, setFilter, setFocusedId]);
+    setReviewFilter("needs_review");
+    setFocusedReviewId(first);
+  }, [questionIds, results, setFocusedReviewId, setReviewFilter]);
 
   return {
     displayMode,
@@ -164,14 +250,20 @@ export function useExerciseSetUi({
     currentCanCheck,
     isLastQuestion,
     goNextQuestion,
+    advanceIntoNewBatch,
+    batchProgress,
     visibleQuestionIds,
     numbers,
     questionDomId,
     setAnchorId,
     reviewFilter: filter,
-    setReviewFilter: setFilter,
+    setReviewFilter,
     focusedReviewId: focusedId,
-    setFocusedReviewId: setFocusedId,
+    setFocusedReviewId,
+    reviewPagination,
+    reviewStats,
+    reviewAnchorId,
+    goToReviewPage,
     resetPresentation,
     afterNewSet,
     scrollToSetStart,

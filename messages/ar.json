@@ -1139,6 +1139,8 @@
       "reviewLabel": "للمراجعة",
       "answeredProgress": "{answered} / {total} مُجابة",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "تحقق من الإجابة",
       "nextQuestion": "التالي",
       "viewResults": "عرض النتائج",

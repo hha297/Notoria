@@ -67,3 +67,41 @@ export function originalQuestionNumbers(
   });
   return map;
 }
+
+/** Questions shown per page in the results list. */
+export const REVIEW_PAGE_SIZE = 10;
+
+export type ReviewPagination = {
+  ids: string[];
+  /** Zero-based current page (clamped into range). */
+  page: number;
+  pageCount: number;
+  pageSize: number;
+  total: number;
+  /** 1-based inclusive range shown on this page (0 when empty). */
+  from: number;
+  to: number;
+  pageOf: (index: number) => number;
+};
+
+export function paginateReviewIds(
+  ids: readonly string[],
+  page: number,
+  pageSize = REVIEW_PAGE_SIZE,
+): ReviewPagination {
+  const total = ids.length;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(Math.max(0, page), pageCount - 1);
+  const start = safePage * pageSize;
+  const slice = ids.slice(start, start + pageSize);
+  return {
+    ids: slice,
+    page: safePage,
+    pageCount,
+    pageSize,
+    total,
+    from: total === 0 ? 0 : start + 1,
+    to: start + slice.length,
+    pageOf: (index) => Math.floor(Math.max(0, index) / pageSize),
+  };
+}

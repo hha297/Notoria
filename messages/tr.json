@@ -1139,6 +1139,8 @@
       "reviewLabel": "Gözden geçirilecek",
       "answeredProgress": "{answered} / {total} cevaplandı",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Cevabı kontrol et",
       "nextQuestion": "Sonraki",
       "viewResults": "Sonuçları görüntüle",

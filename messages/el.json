@@ -1139,6 +1139,8 @@
       "reviewLabel": "Προς επανάληψη",
       "answeredProgress": "{answered} / {total} απαντήθηκαν",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Έλεγχος απάντησης",
       "nextQuestion": "Επόμενη",
       "viewResults": "Δείτε τα αποτελέσματα",

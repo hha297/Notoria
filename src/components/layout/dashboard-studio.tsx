@@ -230,11 +230,11 @@ export function DashboardStudio({
                 data-studio-scene={studioScene}
                 data-exercise={exerciseDetailSlug ?? undefined}
               >
-                <main
+                  <main
                   className={cn(
                     /* No overflow-x-clip here: with overflow-y:visible it computes to
                        a scrollport and fights document scroll / sticky docking. */
-                    "min-h-0 min-w-0 sm:flex-1 sm:px-6 sm:pt-8",
+                    "flex min-h-0 min-w-0 flex-col sm:flex-1 sm:px-6 sm:pt-8",
                     /* Theory/writing TipTap sheets: tighter mobile inset so content isn't squeezed. */
                     pathname.startsWith("/writing/") ||
                       pathname.startsWith("/theory/")
@@ -246,11 +246,12 @@ export function DashboardStudio({
                       pathname.startsWith("/theory/folders")
                       ? "pb-3 sm:pb-4 [--studio-main-pb:0.75rem] sm:[--studio-main-pb:1rem]"
                       : "pb-6 sm:pb-8 [--studio-main-pb:1.5rem] sm:[--studio-main-pb:2rem]",
+                    "has-data-[exercise-bottom-bar]:pb-0 has-data-[exercise-bottom-bar]:[--studio-main-pb:0px]",
                   )}
                 >
                   <div
                     className={cn(
-                      "mx-auto w-full min-w-0",
+                      "mx-auto flex w-full min-w-0 flex-1 flex-col",
                       pathname.startsWith("/writing/") ||
                         pathname.startsWith("/reading/") ||
                         pathname.startsWith("/theory/") ||

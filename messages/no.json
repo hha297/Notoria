@@ -1139,6 +1139,8 @@
       "reviewLabel": "Til gjennomgang",
       "answeredProgress": "{answered} / {total} besvart",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Sjekk svar",
       "nextQuestion": "Neste",
       "viewResults": "Se resultater",

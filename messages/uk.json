@@ -1139,6 +1139,8 @@
       "reviewLabel": "До повторення",
       "answeredProgress": "{answered} / {total} відповідей",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Перевірити відповідь",
       "nextQuestion": "Далі",
       "viewResults": "Переглянути результати",

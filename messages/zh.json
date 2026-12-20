@@ -1139,6 +1139,8 @@
       "reviewLabel": "待复习",
       "answeredProgress": "已答 {answered} / {total}",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "检查答案",
       "nextQuestion": "下一个",
       "viewResults": "查看结果",

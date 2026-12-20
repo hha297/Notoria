@@ -1139,6 +1139,8 @@
       "reviewLabel": "K opakování",
       "answeredProgress": "{answered} / {total} zodpovězeno",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Zkontrolovat odpověď",
       "nextQuestion": "Další",
       "viewResults": "Zobrazit výsledky",

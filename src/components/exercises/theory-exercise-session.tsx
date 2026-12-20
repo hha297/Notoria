@@ -11,7 +11,10 @@ import { AiProcessingOverlay } from "@/components/exercises/ai-processing-progre
 import { ExerciseAdditionalInstructions } from "@/components/exercises/exercise-additional-instructions";
 import { ExerciseDisplayModePicker } from "@/components/exercises/exercise-display-mode-picker";
 import { ExerciseOneByOneBar } from "@/components/exercises/exercise-one-by-one-bar";
-import { ExerciseProgressHeader } from "@/components/exercises/exercise-progress-header";
+import {
+  ExerciseReviewPagination,
+  ExerciseReviewToolbar,
+} from "@/components/exercises/exercise-review-toolbar";
 import { ExerciseSetSubmitBar } from "@/components/exercises/exercise-set-submit-bar";
 import {
   ExerciseSetReviewNav,
@@ -229,6 +232,10 @@ export function TheoryExerciseSessionView({
     setReviewFilter,
     focusedReviewId,
     setFocusedReviewId,
+    reviewPagination,
+    reviewStats,
+    reviewAnchorId,
+    goToReviewPage,
     afterNewSet,
     jumpToUnanswered,
     openWrongReview,
@@ -698,7 +705,6 @@ export function TheoryExerciseSessionView({
     if (ready) setPhase("practice");
   }, [generateWithAi, items.length]);
 
-  const total = practiceItems.length;
   const generateError =
     processing.stage === "error"
       ? processing.errorMessage || t("aiUnavailable")
@@ -902,7 +908,7 @@ export function TheoryExerciseSessionView({
       data-theory-category={session.category}
       className={mx(
         featureStyles,
-        "theory-practice-stage w-full min-w-0 max-w-full space-y-5 sm:space-y-6",
+        "theory-practice-stage flex w-full min-w-0 max-w-full flex-1 flex-col gap-5 sm:gap-6",
       )}
     >
       <div id="theory-set-top" className="scroll-mt-24" />
@@ -935,59 +941,94 @@ export function TheoryExerciseSessionView({
           disabled={displayModeLocked}
         />
 
-        {practiceOnly &&
-        practiceItems.length > 0 &&
-        practiceItems.length < 20 ? (
-          <p className="text-xs text-muted-foreground">
-            {tSession("shortSetNote", { count: practiceItems.length })}
-          </p>
-        ) : null}
-
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          {submitted ? (
-            <div className="min-w-0 flex-1">
-              <ExerciseProgressHeader
-                current={progressCurrent}
-                total={progressTotal}
-                progressLabel={tSession("score", {
-                  correct: score.correct,
-                  total: score.total,
-                })}
-                scoreLabel={t("score", {
-                  correct: score.correct,
-                  answered: score.total,
-                })}
-                progressValue={total ? (score.correct / total) * 100 : 0}
-              />
-            </div>
-          ) : null}
-          <div className="flex items-center gap-2">
-            {!practiceOnly || importPractice ? (
-              <QuotaLockButton
-                type="button"
-                variant="ghost"
-                size="sm"
-                locked={exerciseQuota.locked}
-                lockMessage={exerciseQuota.message}
-                pending={generating}
-                icon={<Sparkles className="size-4" />}
-                onClick={() => void handleNewSet()}
-              >
-                {t("regenerate")}
-              </QuotaLockButton>
-            ) : null}
-            <Button
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {!practiceOnly || importPractice ? (
+            <QuotaLockButton
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => loadItems(items, true)}
+              locked={exerciseQuota.locked}
+              lockMessage={exerciseQuota.message}
+              pending={generating}
+              icon={<Sparkles className="size-4" />}
+              onClick={() => void handleNewSet()}
             >
-              <RotateCcw className="size-4" />
-              {t("reshuffle")}
-            </Button>
-          </div>
+              {t("regenerate")}
+            </QuotaLockButton>
+          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => loadItems(items, true)}
+          >
+            <RotateCcw className="size-4" />
+            {t("reshuffle")}
+          </Button>
         </div>
       </div>
+
+      {submitted ? (
+        <SessionCompleteCard
+          title={tSession("complete")}
+          questions={score.total}
+          correct={score.correct}
+          incorrect={score.incorrect}
+          unanswered={score.unanswered}
+          scoreLabel={tSession("score", {
+            correct: score.correct,
+            total: score.total,
+          })}
+          tryAgainLabel={tSession("restartSet")}
+          onTryAgain={() => {
+            setActiveIds(null);
+            resetAttempt();
+            afterNewSet();
+          }}
+          onViewWrong={openWrongReview}
+          onRetryIncorrect={() => {
+            const ids = practiceItems
+              .filter((item) => {
+                const row = results[item.id];
+                return row && !row.correct && !row.unanswered;
+              })
+              .map((item) => item.id);
+            setActiveIds(ids.length > 0 ? ids : null);
+            resetAttempt();
+            afterNewSet();
+          }}
+          onRetryUnanswered={() => {
+            const ids = practiceItems
+              .filter((item) => results[item.id]?.unanswered)
+              .map((item) => item.id);
+            setActiveIds(ids.length > 0 ? ids : null);
+            resetAttempt();
+            afterNewSet();
+          }}
+          extraAction={
+            practiceOnly
+              ? undefined
+              : {
+                  label: t("generateMore"),
+                  onClick: () => void handleNewSet(),
+                  loading: generating,
+                  locked: exerciseQuota.locked,
+                  lockMessage: exerciseQuota.message,
+                }
+          }
+        />
+      ) : null}
+
+      {submitted ? (
+        <ExerciseReviewToolbar
+          anchorId={reviewAnchorId}
+          filter={reviewFilter}
+          onFilterChange={setReviewFilter}
+          stats={reviewStats}
+          pagination={reviewPagination}
+          onPageChange={goToReviewPage}
+        />
+      ) : null}
 
       {submitted ? (
         <ExerciseSetReviewNav
@@ -1087,53 +1128,9 @@ export function TheoryExerciseSessionView({
           />
         )
       ) : (
-        <SessionCompleteCard
-          title={tSession("complete")}
-          questions={score.total}
-          correct={score.correct}
-          incorrect={score.incorrect}
-          unanswered={score.unanswered}
-          scoreLabel={tSession("score", {
-            correct: score.correct,
-            total: score.total,
-          })}
-          tryAgainLabel={tSession("restartSet")}
-          onTryAgain={() => {
-            setActiveIds(null);
-            resetAttempt();
-            afterNewSet();
-          }}
-          onViewWrong={openWrongReview}
-          onRetryIncorrect={() => {
-            const ids = practiceItems
-              .filter((item) => {
-                const row = results[item.id];
-                return row && !row.correct && !row.unanswered;
-              })
-              .map((item) => item.id);
-            setActiveIds(ids.length > 0 ? ids : null);
-            resetAttempt();
-            afterNewSet();
-          }}
-          onRetryUnanswered={() => {
-            const ids = practiceItems
-              .filter((item) => results[item.id]?.unanswered)
-              .map((item) => item.id);
-            setActiveIds(ids.length > 0 ? ids : null);
-            resetAttempt();
-            afterNewSet();
-          }}
-          extraAction={
-            practiceOnly
-              ? undefined
-              : {
-                  label: t("generateMore"),
-                  onClick: () => void handleNewSet(),
-                  loading: generating,
-                  locked: exerciseQuota.locked,
-                  lockMessage: exerciseQuota.message,
-                }
-          }
+        <ExerciseReviewPagination
+          pagination={reviewPagination}
+          onPageChange={goToReviewPage}
         />
       )}
     </div>

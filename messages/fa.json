@@ -1139,6 +1139,8 @@
       "reviewLabel": "برای مرور",
       "answeredProgress": "{answered} / {total} پاسخ داده شده",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "بررسی پاسخ",
       "nextQuestion": "بعدی",
       "viewResults": "مشاهده نتایج",

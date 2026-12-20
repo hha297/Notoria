@@ -47,11 +47,14 @@ export function ExerciseSetSubmitBar({
   return (
     <>
       <div
+        data-exercise-bottom-bar=""
         data-scroll-top-clearance=""
+        style={{
+          marginInline: "calc(-1 * var(--studio-main-pad, 1rem))",
+          marginBottom: "calc(-1 * var(--studio-main-pb, 1.5rem))",
+        }}
         className={[
-          "sticky bottom-0 z-20 overflow-hidden",
-          "-mx-[var(--studio-main-pad,1rem)]",
-          "mb-[calc(-1*var(--studio-main-pb,1.5rem))]",
+          "sticky bottom-0 z-20 mt-auto overflow-hidden",
           "rounded-b-[var(--radius-lg)]",
           "border-t border-hairline-cloud",
           "bg-[color-mix(in_oklab,var(--exercise-accent-soft)_42%,var(--surface-elevated))]",

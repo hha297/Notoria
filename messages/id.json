@@ -1139,6 +1139,8 @@
       "reviewLabel": "Untuk diulas",
       "answeredProgress": "{answered} / {total} dijawab",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Periksa jawaban",
       "nextQuestion": "Selanjutnya",
       "viewResults": "Lihat hasil",

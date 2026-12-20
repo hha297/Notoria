@@ -1139,6 +1139,8 @@
       "reviewLabel": "Ire-review",
       "answeredProgress": "{answered} / {total} ang nasagot",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Suriin ang sagot",
       "nextQuestion": "Susunod",
       "viewResults": "Tingnan ang mga resulta",

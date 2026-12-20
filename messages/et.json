@@ -1139,6 +1139,8 @@
       "reviewLabel": "Ülevaateks",
       "answeredProgress": "{answered} / {total} vastatud",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Kontrolli vastust",
       "nextQuestion": "Järgmine",
       "viewResults": "Vaata tulemusi",

@@ -10,7 +10,10 @@ import { ExerciseDifficultySelect } from "@/components/exercises/exercise-diffic
 import { ExerciseAdditionalInstructions } from "@/components/exercises/exercise-additional-instructions";
 import { ExerciseDisplayModePicker } from "@/components/exercises/exercise-display-mode-picker";
 import { ExerciseOneByOneBar } from "@/components/exercises/exercise-one-by-one-bar";
-import { ExerciseProgressHeader } from "@/components/exercises/exercise-progress-header";
+import {
+  ExerciseReviewPagination,
+  ExerciseReviewToolbar,
+} from "@/components/exercises/exercise-review-toolbar";
 import { ExerciseSetSubmitBar } from "@/components/exercises/exercise-set-submit-bar";
 import {
   ExerciseSetReviewNav,
@@ -58,6 +61,11 @@ import {
   type MultipleChoiceStudyMode,
 } from "@/lib/exercises/multiple-choice";
 import { isNonEmptyAnswer, type SetQuestionResult } from "@/lib/exercises/set-attempt";
+import {
+  checkedQuestionIds,
+  collectRunOutcomes,
+  pickEndlessBatch,
+} from "@/lib/exercises/endless-run";
 import { sampleSessionItemsLearningAware } from "@/lib/exercises/session-size";
 import { usePracticeDeckWords } from "@/hooks/use-practice-deck-words";
 import { usePracticeHistory } from "@/hooks/use-practice-history";
@@ -206,12 +214,18 @@ export function MultipleChoiceSession({
     currentCanCheck,
     isLastQuestion,
     goNextQuestion,
+    advanceIntoNewBatch,
+    batchProgress,
     visibleQuestionIds,
     numbers,
     reviewFilter,
     setReviewFilter,
     focusedReviewId,
     setFocusedReviewId,
+    reviewPagination,
+    reviewStats,
+    reviewAnchorId,
+    goToReviewPage,
     afterNewSet,
     jumpToUnanswered,
     openWrongReview,
@@ -689,6 +703,49 @@ export function MultipleChoiceSession({
     markSubmitted();
   };
 
+  /**
+   * One by one keeps going in rolling batches (wrong words come back, correct
+   * ones are skipped) until the learner stops or every word was answered right.
+   * Retry sets and AI contextual sets keep their fixed length.
+   */
+  const endlessEnabled =
+    displayMode === "one_by_one" && !isContextual && activeIds === null;
+
+  const finishEndlessRun = () => {
+    const checked = checkedQuestionIds(questionIds, results);
+    if (checked.length > 0) setActiveIds(checked);
+    markSubmitted();
+  };
+
+  const appendEndlessBatch = () => {
+    const pool = buildMultipleChoiceQuestions(
+      filteredWords,
+      studyMode === "meaning-to-word" ? "meaning-to-word" : "word-to-meaning",
+    );
+    const batch = pickEndlessBatch({
+      pool,
+      getWordId: (question) => question.wordId,
+      outcomes: collectRunOutcomes(
+        practiceQuestions,
+        results,
+        (question) => question.wordId,
+      ),
+      usedIds: new Set(questions.map((question) => question.id)),
+    });
+    if (batch.length === 0) return false;
+    setQuestions((current) => [...current, ...batch]);
+    advanceIntoNewBatch(questionIds.length, batch[0]!.id);
+    return true;
+  };
+
+  const handleNext = () => {
+    if (endlessEnabled && isLastQuestion) {
+      if (!appendEndlessBatch()) finishEndlessRun();
+      return;
+    }
+    goNextQuestion();
+  };
+
   const questionsById = useMemo(
     () => new Map(practiceQuestions.map((q) => [q.id, q] as const)),
     [practiceQuestions],
@@ -890,7 +947,7 @@ export function MultipleChoiceSession({
   const progressTotal = submitted ? score.total : totalQuestionCount;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div id="mc-set-top" className="scroll-mt-24" />
       {filtersBar}
 
@@ -922,29 +979,46 @@ export function MultipleChoiceSession({
         />
       ) : null}
 
-      {!isContextual &&
-        practiceQuestions.length > 0 &&
-        practiceQuestions.length < 20 ? (
-        <p className="text-xs text-muted-foreground">
-          {tSession("shortSetNote", { count: practiceQuestions.length })}
-        </p>
+      {submitted ? (
+        <SessionCompleteCard
+          title={tSession("complete")}
+          questions={score.total}
+          correct={score.correct}
+          incorrect={score.incorrect}
+          unanswered={score.unanswered}
+          tryAgainLabel={tSession("restartSet")}
+          onTryAgain={startSession}
+          onViewWrong={openWrongReview}
+          onRetryIncorrect={() => {
+            const ids = practiceQuestions
+              .filter((q) => {
+                const row = results[q.id];
+                return row && !row.correct && !row.unanswered;
+              })
+              .map((q) => q.id);
+            setActiveIds(ids.length > 0 ? ids : null);
+            resetAttempt();
+            afterNewSet();
+          }}
+          onRetryUnanswered={() => {
+            const ids = practiceQuestions
+              .filter((q) => results[q.id]?.unanswered)
+              .map((q) => q.id);
+            setActiveIds(ids.length > 0 ? ids : null);
+            resetAttempt();
+            afterNewSet();
+          }}
+        />
       ) : null}
 
       {submitted ? (
-        <ExerciseProgressHeader
-          current={progressCurrent}
-          total={progressTotal}
-          progressLabel={tSession("score", {
-            correct: score.correct,
-            total: score.total,
-          })}
-          scoreLabel={t("score", {
-            correct: score.correct,
-            answered: score.total,
-          })}
-          progressValue={
-            score.total ? (score.correct / score.total) * 100 : 0
-          }
+        <ExerciseReviewToolbar
+          anchorId={reviewAnchorId}
+          filter={reviewFilter}
+          onFilterChange={setReviewFilter}
+          stats={reviewStats}
+          pagination={reviewPagination}
+          onPageChange={goToReviewPage}
         />
       ) : null}
 
@@ -1007,6 +1081,12 @@ export function MultipleChoiceSession({
                 onPick={(option) => {
                   setAnswer(question.id, option);
                   if (isContextual) notifyAnswerInteraction();
+                  // One by one: picking an option grades it right away.
+                  if (oneByOne && !submitted && !result) {
+                    void checkOne(question.id, () =>
+                      gradeQuestion(question, option),
+                    );
+                  }
                 }}
               />
             </div>
@@ -1021,11 +1101,21 @@ export function MultipleChoiceSession({
             isLast={isLastQuestion}
             canCheck={currentCanCheck}
             submitting={submitting}
-            progressCurrent={progressCurrent}
-            progressTotal={progressTotal}
+            progressCurrent={endlessEnabled ? batchProgress.current : progressCurrent}
+            progressTotal={endlessEnabled ? batchProgress.total : progressTotal}
             onCheck={handleCheckOne}
-            onNext={goNextQuestion}
+            onNext={handleNext}
             onViewResults={handleViewResults}
+            autoCheck
+            endless={
+              endlessEnabled
+                ? {
+                    answeredCount: checkedCount,
+                    canFinish: checkedCount > 0,
+                    onFinish: finishEndlessRun,
+                  }
+                : undefined
+            }
           />
         ) : (
           <ExerciseSetSubmitBar
@@ -1038,34 +1128,9 @@ export function MultipleChoiceSession({
           />
         )
       ) : (
-        <SessionCompleteCard
-          title={tSession("complete")}
-          questions={score.total}
-          correct={score.correct}
-          incorrect={score.incorrect}
-          unanswered={score.unanswered}
-          tryAgainLabel={tSession("restartSet")}
-          onTryAgain={startSession}
-          onViewWrong={openWrongReview}
-          onRetryIncorrect={() => {
-            const ids = practiceQuestions
-              .filter((q) => {
-                const row = results[q.id];
-                return row && !row.correct && !row.unanswered;
-              })
-              .map((q) => q.id);
-            setActiveIds(ids.length > 0 ? ids : null);
-            resetAttempt();
-            afterNewSet();
-          }}
-          onRetryUnanswered={() => {
-            const ids = practiceQuestions
-              .filter((q) => results[q.id]?.unanswered)
-              .map((q) => q.id);
-            setActiveIds(ids.length > 0 ? ids : null);
-            resetAttempt();
-            afterNewSet();
-          }}
+        <ExerciseReviewPagination
+          pagination={reviewPagination}
+          onPageChange={goToReviewPage}
         />
       )}
     </div>

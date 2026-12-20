@@ -1139,6 +1139,8 @@
       "reviewLabel": "К повторению",
       "answeredProgress": "{answered} / {total} отвечено",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Проверить ответ",
       "nextQuestion": "Следующий",
       "viewResults": "Посмотреть результаты",

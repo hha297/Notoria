@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Check, Sparkles } from "lucide-react";
@@ -37,6 +38,8 @@ type FillBlankStageProps = {
   /** 1-based index when rendering a full set list. */
   number?: number;
   unanswered?: boolean;
+  /** Optional footer bar anchored inside the bottom of the question card. */
+  footer?: ReactNode;
 };
 
 export function FillBlankStage({
@@ -51,6 +54,7 @@ export function FillBlankStage({
   deferCheck: deferCheckProp,
   number,
   unanswered = false,
+  footer,
 }: FillBlankStageProps) {
   const deferCheck = deferCheckProp ?? onRevealAnswer == null;
   const t = useTranslations("exercises.fillInBlank");
@@ -77,7 +81,10 @@ export function FillBlankStage({
       }
       className={
         inSetList
-          ? EXERCISE_SET_QUESTION_CARD_CLASS
+          ? cn(
+              EXERCISE_SET_QUESTION_CARD_CLASS,
+              footer && "flex min-h-[20rem] flex-col overflow-hidden p-0 sm:min-h-[22rem] sm:p-0",
+            )
           : "relative mx-auto w-full min-w-0 max-w-3xl"
       }
     >
@@ -88,7 +95,12 @@ export function FillBlankStage({
         />
       ) : null}
 
-      <div className="relative">
+      <div
+        className={cn(
+          "relative",
+          footer && "flex flex-1 flex-col p-4 sm:p-5",
+        )}
+      >
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {inSetList ? (
@@ -215,6 +227,7 @@ export function FillBlankStage({
           ) : null}
         </form>
       </div>
+      {footer}
     </motion.article>
   );
 }

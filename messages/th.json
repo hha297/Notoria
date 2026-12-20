@@ -1139,6 +1139,8 @@
       "reviewLabel": "ต้องทบทวน",
       "answeredProgress": "ตอบแล้ว {answered} / {total}",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "ตรวจสอบคำตอบ",
       "nextQuestion": "ถัดไป",
       "viewResults": "ดูผลลัพธ์",

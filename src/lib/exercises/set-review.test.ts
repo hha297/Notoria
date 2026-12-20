@@ -3,6 +3,7 @@ import {
   filterQuestionIdsForReview,
   needsReviewResult,
   originalQuestionNumbers,
+  paginateReviewIds,
   reviewCounts,
 } from "@/lib/exercises/set-review";
 
@@ -45,5 +46,21 @@ describe("set-review helpers", () => {
       c: 3,
       d: 4,
     });
+  });
+
+  it("paginates review ids and clamps out-of-range pages", () => {
+    const many = Array.from({ length: 25 }, (_, i) => `q-${i + 1}`);
+    const p1 = paginateReviewIds(many, 0, 10);
+    expect(p1.ids).toHaveLength(10);
+    expect(p1.from).toBe(1);
+    expect(p1.to).toBe(10);
+    expect(p1.pageCount).toBe(3);
+
+    const p3 = paginateReviewIds(many, 99, 10);
+    expect(p3.page).toBe(2);
+    expect(p3.ids).toHaveLength(5);
+    expect(p3.from).toBe(21);
+    expect(p3.to).toBe(25);
+    expect(p3.pageOf(22)).toBe(2);
   });
 });

@@ -1139,6 +1139,8 @@
       "reviewLabel": "Te herzien",
       "answeredProgress": "{answered} / {total} beantwoord",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Controleer antwoord",
       "nextQuestion": "Volgende",
       "viewResults": "Bekijk resultaten",

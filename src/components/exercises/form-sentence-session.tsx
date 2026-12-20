@@ -7,7 +7,10 @@ import { toast } from "sonner";
 import { useProAccess } from "@/components/billing/pro-access-provider";
 import { ExerciseDisplayModePicker } from "@/components/exercises/exercise-display-mode-picker";
 import { ExerciseOneByOneBar } from "@/components/exercises/exercise-one-by-one-bar";
-import { ExerciseProgressHeader } from "@/components/exercises/exercise-progress-header";
+import {
+  ExerciseReviewPagination,
+  ExerciseReviewToolbar,
+} from "@/components/exercises/exercise-review-toolbar";
 import { ExerciseSetSubmitBar } from "@/components/exercises/exercise-set-submit-bar";
 import {
   ExerciseSetReviewNav,
@@ -31,6 +34,12 @@ import {
   type FormSentenceItem,
 } from "@/lib/exercises/form-sentence";
 import { isNonEmptyAnswer, type SetQuestionResult } from "@/lib/exercises/set-attempt";
+import {
+  baseExerciseId,
+  checkedQuestionIds,
+  collectRunOutcomes,
+  pickEndlessBatch,
+} from "@/lib/exercises/endless-run";
 import { sampleSessionItems } from "@/lib/exercises/session-size";
 import { cn } from "@/lib/utils";
 import { filterFlashcardWords } from "@/lib/flashcards/session";
@@ -132,7 +141,12 @@ export function FormSentenceSession({
   const practiceItems = useMemo(
     () =>
       practiceIds
-        .map((id) => itemMap.get(id))
+        .map((id) => {
+          // Words asked again in an endless run carry a `~n` id suffix.
+          const base = itemMap.get(id) ?? itemMap.get(baseExerciseId(id));
+          if (!base) return null;
+          return base.id === id ? base : { ...base, id };
+        })
         .filter((item): item is FormSentenceItem => Boolean(item)),
     [itemMap, practiceIds],
   );
@@ -168,12 +182,18 @@ export function FormSentenceSession({
     currentCanCheck,
     isLastQuestion,
     goNextQuestion,
+    advanceIntoNewBatch,
+    batchProgress,
     visibleQuestionIds,
     numbers,
     reviewFilter,
     setReviewFilter,
     focusedReviewId,
     setFocusedReviewId,
+    reviewPagination,
+    reviewStats,
+    reviewAnchorId,
+    goToReviewPage,
     afterNewSet,
     jumpToUnanswered,
     openWrongReview,
@@ -321,6 +341,44 @@ export function FormSentenceSession({
     markSubmitted();
   };
 
+  /**
+   * One by one keeps going in rolling batches (wrong words come back, correct
+   * ones are skipped) until the learner stops or every word was answered right.
+   * Retry sets keep their fixed length.
+   */
+  const endlessEnabled = displayMode === "one_by_one" && activeIds === null;
+
+  const finishEndlessRun = () => {
+    const checked = checkedQuestionIds(questionIds, results);
+    if (checked.length > 0) setActiveIds(checked);
+    markSubmitted();
+  };
+
+  const appendEndlessBatch = () => {
+    const batch = pickEndlessBatch({
+      pool: poolItems,
+      getWordId: (item) => item.wordId,
+      outcomes: collectRunOutcomes(
+        practiceItems,
+        results,
+        (item) => item.wordId,
+      ),
+      usedIds: new Set(itemIds),
+    });
+    if (batch.length === 0) return false;
+    setItemIds((current) => [...current, ...batch.map((item) => item.id)]);
+    advanceIntoNewBatch(questionIds.length, batch[0]!.id);
+    return true;
+  };
+
+  const handleNext = () => {
+    if (endlessEnabled && isLastQuestion) {
+      if (!appendEndlessBatch()) finishEndlessRun();
+      return;
+    }
+    goNextQuestion();
+  };
+
   const itemsById = useMemo(
     () => new Map(practiceItems.map((item) => [item.id, item] as const)),
     [practiceItems],
@@ -410,7 +468,7 @@ export function FormSentenceSession({
   const progressTotal = submitted ? score.total : totalQuestionCount;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div id="fs-set-top" className="scroll-mt-24" />
       <VocabularyFiltersBar
         words={words}
@@ -425,27 +483,48 @@ export function FormSentenceSession({
         disabled={displayModeLocked}
       />
 
-      {practiceItems.length > 0 && practiceItems.length < 20 ? (
-        <p className="text-xs text-muted-foreground">
-          {tSession("shortSetNote", { count: practiceItems.length })}
-        </p>
+      {submitted ? (
+        <SessionCompleteCard
+          title={tSession("complete")}
+          questions={score.total}
+          correct={score.correct}
+          incorrect={score.incorrect}
+          unanswered={score.unanswered}
+          tryAgainLabel={tSession("restartSet")}
+          onTryAgain={startSession}
+          onViewWrong={openWrongReview}
+          onRetryIncorrect={() => {
+            const ids = practiceItems
+              .filter((item) => {
+                const row = results[item.id];
+                return row && !row.correct && !row.unanswered;
+              })
+              .map((item) => item.id);
+            setActiveIds(ids.length > 0 ? ids : null);
+            setFeedbackById({});
+            resetAttempt();
+            afterNewSet();
+          }}
+          onRetryUnanswered={() => {
+            const ids = practiceItems
+              .filter((item) => results[item.id]?.unanswered)
+              .map((item) => item.id);
+            setActiveIds(ids.length > 0 ? ids : null);
+            setFeedbackById({});
+            resetAttempt();
+            afterNewSet();
+          }}
+        />
       ) : null}
 
       {submitted ? (
-        <ExerciseProgressHeader
-          current={progressCurrent}
-          total={progressTotal}
-          progressLabel={tSession("score", {
-            correct: score.correct,
-            total: score.total,
-          })}
-          scoreLabel={t("score", {
-            correct: score.correct,
-            answered: score.total,
-          })}
-          progressValue={
-            score.total ? (score.correct / score.total) * 100 : 0
-          }
+        <ExerciseReviewToolbar
+          anchorId={reviewAnchorId}
+          filter={reviewFilter}
+          onFilterChange={setReviewFilter}
+          stats={reviewStats}
+          pagination={reviewPagination}
+          onPageChange={goToReviewPage}
         />
       ) : null}
 
@@ -524,11 +603,22 @@ export function FormSentenceSession({
             isLast={isLastQuestion}
             canCheck={currentCanCheck}
             submitting={submitting}
-            progressCurrent={progressCurrent}
-            progressTotal={progressTotal}
+            progressCurrent={
+              endlessEnabled ? batchProgress.current : progressCurrent
+            }
+            progressTotal={endlessEnabled ? batchProgress.total : progressTotal}
             onCheck={handleCheckOne}
-            onNext={goNextQuestion}
+            onNext={handleNext}
             onViewResults={handleViewResults}
+            endless={
+              endlessEnabled
+                ? {
+                    answeredCount: checkedCount,
+                    canFinish: checkedCount > 0,
+                    onFinish: finishEndlessRun,
+                  }
+                : undefined
+            }
           />
         ) : (
           <ExerciseSetSubmitBar
@@ -541,36 +631,9 @@ export function FormSentenceSession({
           />
         )
       ) : (
-        <SessionCompleteCard
-          title={tSession("complete")}
-          questions={score.total}
-          correct={score.correct}
-          incorrect={score.incorrect}
-          unanswered={score.unanswered}
-          tryAgainLabel={tSession("restartSet")}
-          onTryAgain={startSession}
-          onViewWrong={openWrongReview}
-          onRetryIncorrect={() => {
-            const ids = practiceItems
-              .filter((item) => {
-                const row = results[item.id];
-                return row && !row.correct && !row.unanswered;
-              })
-              .map((item) => item.id);
-            setActiveIds(ids.length > 0 ? ids : null);
-            setFeedbackById({});
-            resetAttempt();
-            afterNewSet();
-          }}
-          onRetryUnanswered={() => {
-            const ids = practiceItems
-              .filter((item) => results[item.id]?.unanswered)
-              .map((item) => item.id);
-            setActiveIds(ids.length > 0 ? ids : null);
-            setFeedbackById({});
-            resetAttempt();
-            afterNewSet();
-          }}
+        <ExerciseReviewPagination
+          pagination={reviewPagination}
+          onPageChange={goToReviewPage}
         />
       )}
     </div>

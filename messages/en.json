@@ -1158,6 +1158,8 @@
       },
       "answeredProgress": "{answered} / {total} answered",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Check answer",
       "nextQuestion": "Next",
       "viewResults": "View results",
@@ -1187,7 +1189,7 @@
         "lockedHint": "Finish or start a new set to change this.",
         "one_by_one": {
           "title": "One by one",
-          "description": "See one question at a time. Check after each answer for immediate feedback."
+          "description": "One question at a time with instant feedback. It keeps going until you stop or run out of words — missed words come back."
         },
         "all_questions": {
           "title": "All questions",
