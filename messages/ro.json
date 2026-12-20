@@ -1139,6 +1139,8 @@
       "reviewLabel": "De revizuit",
       "answeredProgress": "{answered} / {total} răspunsuri",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Verificați răspunsul",
       "nextQuestion": "Următoarea",
       "viewResults": "Vizualizați rezultatele",

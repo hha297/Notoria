@@ -1139,6 +1139,8 @@
       "reviewLabel": "A rever",
       "answeredProgress": "{answered} / {total} respondidas",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Verificar resposta",
       "nextQuestion": "Próxima",
       "viewResults": "Ver resultados",

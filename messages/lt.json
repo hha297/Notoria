@@ -1139,6 +1139,8 @@
       "reviewLabel": "Bus peržiūrėta",
       "answeredProgress": "{answered} / {total} atsakė",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Patikrinti atsakymą",
       "nextQuestion": "Kitas",
       "viewResults": "Peržiūrėti rezultatus",

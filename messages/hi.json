@@ -1139,6 +1139,8 @@
       "reviewLabel": "समीक्षा के लिए",
       "answeredProgress": "{answered} / {total} उत्तर दिए गए",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "उत्तर जांचें",
       "nextQuestion": "अगला",
       "viewResults": "परिणाम देखें",

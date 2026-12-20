@@ -1139,6 +1139,8 @@
       "reviewLabel": "Za pregled",
       "answeredProgress": "{answered} / {total} odgovoreno",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Provjeri odgovor",
       "nextQuestion": "Sljedeće",
       "viewResults": "Pogledaj rezultate",

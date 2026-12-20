@@ -1139,6 +1139,8 @@
       "reviewLabel": "পর্যালোচনার জন্য",
       "answeredProgress": "{answered} / {total} উত্তর দেওয়া",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "উত্তর পরীক্ষা করুন",
       "nextQuestion": "পরবর্তী",
       "viewResults": "ফলাফল দেখুন",

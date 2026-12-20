@@ -1139,6 +1139,8 @@
       "reviewLabel": "見直し",
       "answeredProgress": "{answered} / {total} 回答済み",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "回答を確認",
       "nextQuestion": "次",
       "viewResults": "結果を見る",

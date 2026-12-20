@@ -1139,6 +1139,8 @@
       "reviewLabel": "복습할 항목",
       "answeredProgress": "{answered} / {total} 응답",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "답변 확인",
       "nextQuestion": "다음",
       "viewResults": "결과 보기",

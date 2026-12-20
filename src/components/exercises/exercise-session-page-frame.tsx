@@ -23,7 +23,7 @@ export function ExerciseSessionPageFrame({
   return (
     <div
       data-exercise={slug}
-      className="w-full min-w-0 max-w-full space-y-4 pt-0.5 sm:space-y-7 sm:pt-1"
+      className="flex w-full min-w-0 max-w-full flex-1 flex-col gap-4 pt-0.5 sm:gap-7 sm:pt-1"
     >
       <header className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
         <div className="min-w-0 space-y-2">

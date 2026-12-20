@@ -1139,6 +1139,8 @@
       "reviewLabel": "Cần ôn",
       "answeredProgress": "{answered} / {total} đã trả lời",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "Đã làm {count} câu",
+      "finishRun": "Kết thúc",
       "checkAnswer": "Kiểm tra câu trả lời",
       "nextQuestion": "Câu hỏi tiếp theo",
       "viewResults": "Xem kết quả",
@@ -1162,7 +1164,7 @@
         "lockedHint": "Hoàn thành hoặc bắt đầu một bộ mới để thay đổi điều này.",
         "one_by_one": {
           "title": "Một lần một",
-          "description": "Xem một câu hỏi tại một thời điểm. Kiểm tra sau mỗi câu trả lời để nhận phản hồi ngay lập tức."
+          "description": "Mỗi lần một câu, có phản hồi ngay. Cứ tiếp tục cho đến khi bạn dừng hoặc hết từ — câu sai sẽ được làm lại."
         },
         "all_questions": {
           "title": "Tất cả câu hỏi",

@@ -1139,6 +1139,8 @@
       "reviewLabel": "Kertaa",
       "answeredProgress": "{answered} / {total} vastattu",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Tarkista vastaus",
       "nextQuestion": "Seuraava",
       "viewResults": "Näytä tulokset",

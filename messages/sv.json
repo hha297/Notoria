@@ -1139,6 +1139,8 @@
       "reviewLabel": "För att granska",
       "answeredProgress": "{answered} / {total} besvarade",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Kontrollera svar",
       "nextQuestion": "Nästa",
       "viewResults": "Visa resultat",

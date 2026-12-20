@@ -1139,6 +1139,8 @@
       "reviewLabel": "Da ripassare",
       "answeredProgress": "{answered} / {total} risposte",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Controlla risposta",
       "nextQuestion": "Prossima",
       "viewResults": "Visualizza risultati",

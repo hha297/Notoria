@@ -1139,6 +1139,8 @@
       "reviewLabel": "Áttekintendő",
       "answeredProgress": "{answered} / {total} megválaszolva",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Válasz ellenőrzése",
       "nextQuestion": "Következő",
       "viewResults": "Eredmények megtekintése",

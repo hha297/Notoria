@@ -12,7 +12,10 @@ import { ExerciseDisplayModePicker } from "@/components/exercises/exercise-displ
 import { ExerciseOneByOneBar } from "@/components/exercises/exercise-one-by-one-bar";
 import { FillBlankSourcePicker } from "@/components/exercises/fill-blank-source-picker";
 import { FillBlankStage } from "@/components/exercises/fill-blank-stage";
-import { ExerciseProgressHeader } from "@/components/exercises/exercise-progress-header";
+import {
+  ExerciseReviewPagination,
+  ExerciseReviewToolbar,
+} from "@/components/exercises/exercise-review-toolbar";
 import { ExerciseSetSubmitBar } from "@/components/exercises/exercise-set-submit-bar";
 import {
   ExerciseSetReviewNav,
@@ -48,6 +51,11 @@ import {
 } from "@/lib/exercises/fill-blank";
 import { DEFAULT_NEXT_SET_COUNT } from "@/lib/exercises/next-set-fingerprint";
 import { isNonEmptyAnswer, type SetQuestionResult } from "@/lib/exercises/set-attempt";
+import {
+  checkedQuestionIds,
+  collectRunOutcomes,
+  pickEndlessBatch,
+} from "@/lib/exercises/endless-run";
 import { sampleSessionItems } from "@/lib/exercises/session-size";
 import { answersMatchAny, shuffleArray } from "@/lib/exercises/utils";
 import { useExerciseDifficulty } from "@/hooks/use-exercise-difficulty";
@@ -76,7 +84,6 @@ export function FillBlankSession({
   words,
   language,
 }: FillBlankSessionProps) {
-  const t = useTranslations("exercises.fillInBlank");
   const tSession = useTranslations("exercises.session");
   const tAi = useTranslations("exercises.ai");
   const tCommon = useTranslations("common");
@@ -174,12 +181,18 @@ export function FillBlankSession({
     currentCanCheck,
     isLastQuestion,
     goNextQuestion,
+    advanceIntoNewBatch,
+    batchProgress,
     visibleQuestionIds,
     numbers,
     reviewFilter,
     setReviewFilter,
     focusedReviewId,
     setFocusedReviewId,
+    reviewPagination,
+    reviewStats,
+    reviewAnchorId,
+    goToReviewPage,
     afterNewSet,
     jumpToUnanswered,
     openWrongReview,
@@ -639,6 +652,47 @@ export function FillBlankSession({
     markSubmitted();
   };
 
+  /**
+   * One by one on saved examples keeps going in rolling batches (wrong words
+   * come back, correct ones are skipped) until the learner stops or every word
+   * was answered right. AI sets and retry sets keep their fixed length.
+   */
+  const endlessEnabled =
+    displayMode === "one_by_one" && usingSavedExamples && activeIds === null;
+
+  const finishEndlessRun = () => {
+    const checked = checkedQuestionIds(questionIds, results);
+    if (checked.length > 0) setActiveIds(checked);
+    markSubmitted();
+  };
+
+  const appendEndlessBatch = () => {
+    const batch = pickEndlessBatch({
+      pool: exampleItems,
+      getWordId: (item) => item.wordId,
+      outcomes: collectRunOutcomes(
+        practiceItems,
+        results,
+        (item) => item.wordId,
+      ),
+      usedIds: new Set(items.map((item) => item.id)),
+      getItemKey: fillBlankItemSentence,
+      shownKeys: new Set(items.map(fillBlankItemSentence)),
+    });
+    if (batch.length === 0) return false;
+    setItems((current) => [...current, ...batch]);
+    advanceIntoNewBatch(questionIds.length, batch[0]!.id);
+    return true;
+  };
+
+  const handleNext = () => {
+    if (endlessEnabled && isLastQuestion) {
+      if (!appendEndlessBatch()) finishEndlessRun();
+      return;
+    }
+    goNextQuestion();
+  };
+
   const itemsById = useMemo(
     () => new Map(practiceItems.map((item) => [item.id, item] as const)),
     [practiceItems],
@@ -733,7 +787,7 @@ export function FillBlankSession({
   const progressTotal = submitted ? score.total : totalQuestionCount;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div id="fb-set-top" className="scroll-mt-24" />
       <VocabularyFiltersBar words={words} workspaceId={workspaceId} filters={filters} onFiltersChange={setFilters} />
       {sourcePicker}
@@ -769,29 +823,57 @@ export function FillBlankSession({
             disabled={displayModeLocked}
           />
 
-          {usingSavedExamples &&
-          practiceItems.length > 0 &&
-          practiceItems.length < 20 ? (
-            <p className="text-xs text-muted-foreground">
-              {tSession("shortSetNote", { count: practiceItems.length })}
-            </p>
+          {submitted ? (
+            <SessionCompleteCard
+              title={tSession("complete")}
+              questions={score.total}
+              correct={score.correct}
+              incorrect={score.incorrect}
+              unanswered={score.unanswered}
+              tryAgainLabel={tSession("restartSet")}
+              onTryAgain={restartSet}
+              onViewWrong={openWrongReview}
+              onRetryIncorrect={() => {
+                const ids = practiceItems
+                  .filter((item) => {
+                    const row = results[item.id];
+                    return row && !row.correct && !row.unanswered;
+                  })
+                  .map((item) => item.id);
+                setActiveIds(ids.length > 0 ? ids : null);
+                resetAttempt();
+                afterNewSet();
+              }}
+              onRetryUnanswered={() => {
+                const ids = practiceItems
+                  .filter((item) => results[item.id]?.unanswered)
+                  .map((item) => item.id);
+                setActiveIds(ids.length > 0 ? ids : null);
+                resetAttempt();
+                afterNewSet();
+              }}
+              extraAction={
+                usingAiGenerated && hasProAccess
+                  ? {
+                      label: tAi("generateMore"),
+                      onClick: () => void handleNewSet(),
+                      loading: generating,
+                      locked: exerciseQuota.locked,
+                      lockMessage: exerciseQuota.message,
+                    }
+                  : undefined
+              }
+            />
           ) : null}
 
           {submitted ? (
-            <ExerciseProgressHeader
-              current={progressCurrent}
-              total={progressTotal}
-              progressLabel={tSession("score", {
-                correct: score.correct,
-                total: score.total,
-              })}
-              scoreLabel={t("score", {
-                correct: score.correct,
-                answered: score.total,
-              })}
-              progressValue={
-                score.total ? (score.correct / score.total) * 100 : 0
-              }
+            <ExerciseReviewToolbar
+              anchorId={reviewAnchorId}
+              filter={reviewFilter}
+              onFilterChange={setReviewFilter}
+              stats={reviewStats}
+              pagination={reviewPagination}
+              onPageChange={goToReviewPage}
             />
           ) : null}
 
@@ -838,6 +920,37 @@ export function FillBlankSession({
                       setAnswer(item.id, value);
                       if (value.trim()) notifyAnswerInteraction();
                     }}
+                    footer={
+                      !submitted && oneByOne ? (
+                        <ExerciseOneByOneBar
+                          embedded
+                          checked={currentChecked}
+                          isLast={isLastQuestion}
+                          canCheck={currentCanCheck}
+                          submitting={submitting}
+                          progressCurrent={
+                            endlessEnabled
+                              ? batchProgress.current
+                              : progressCurrent
+                          }
+                          progressTotal={
+                            endlessEnabled ? batchProgress.total : progressTotal
+                          }
+                          onCheck={handleCheckOne}
+                          onNext={handleNext}
+                          onViewResults={handleViewResults}
+                          endless={
+                            endlessEnabled
+                              ? {
+                                  answeredCount: checkedCount,
+                                  canFinish: checkedCount > 0,
+                                  onFinish: finishEndlessRun,
+                                }
+                              : undefined
+                          }
+                        />
+                      ) : undefined
+                    }
                   />
                 </div>
               );
@@ -845,19 +958,7 @@ export function FillBlankSession({
           </div>
 
           {!submitted ? (
-            oneByOne ? (
-              <ExerciseOneByOneBar
-                checked={currentChecked}
-                isLast={isLastQuestion}
-                canCheck={currentCanCheck}
-                submitting={submitting}
-                progressCurrent={progressCurrent}
-                progressTotal={progressTotal}
-                onCheck={handleCheckOne}
-                onNext={goNextQuestion}
-                onViewResults={handleViewResults}
-              />
-            ) : (
+            oneByOne ? null : (
               <ExerciseSetSubmitBar
                 answeredCount={answeredCount}
                 totalQuestionCount={totalQuestionCount}
@@ -869,45 +970,9 @@ export function FillBlankSession({
               />
             )
           ) : (
-            <SessionCompleteCard
-              title={tSession("complete")}
-              questions={score.total}
-              correct={score.correct}
-              incorrect={score.incorrect}
-              unanswered={score.unanswered}
-              tryAgainLabel={tSession("restartSet")}
-              onTryAgain={restartSet}
-              onViewWrong={openWrongReview}
-              onRetryIncorrect={() => {
-                const ids = practiceItems
-                  .filter((item) => {
-                    const row = results[item.id];
-                    return row && !row.correct && !row.unanswered;
-                  })
-                  .map((item) => item.id);
-                setActiveIds(ids.length > 0 ? ids : null);
-                resetAttempt();
-                afterNewSet();
-              }}
-              onRetryUnanswered={() => {
-                const ids = practiceItems
-                  .filter((item) => results[item.id]?.unanswered)
-                  .map((item) => item.id);
-                setActiveIds(ids.length > 0 ? ids : null);
-                resetAttempt();
-                afterNewSet();
-              }}
-              extraAction={
-                usingAiGenerated && hasProAccess
-                  ? {
-                      label: tAi("generateMore"),
-                      onClick: () => void handleNewSet(),
-                      loading: generating,
-                      locked: exerciseQuota.locked,
-                      lockMessage: exerciseQuota.message,
-                    }
-                  : undefined
-              }
+            <ExerciseReviewPagination
+              pagination={reviewPagination}
+              onPageChange={goToReviewPage}
             />
           )}
         </>

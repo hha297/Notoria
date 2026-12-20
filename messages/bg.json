@@ -1139,6 +1139,8 @@
       "reviewLabel": "За преглед",
       "answeredProgress": "{answered} / {total} отговорени",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Провери отговора",
       "nextQuestion": "Следващ",
       "viewResults": "Прегледай резултатите",

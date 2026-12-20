@@ -1139,6 +1139,8 @@
       "reviewLabel": "Për rishikim",
       "answeredProgress": "{answered} / {total} të përgjigjura",
       "questionProgress": "{current} / {total}",
+      "endlessAnswered": "{count} answered so far",
+      "finishRun": "Finish",
       "checkAnswer": "Kontrollo përgjigjen",
       "nextQuestion": "Tjetra",
       "viewResults": "Shiko rezultatet",
